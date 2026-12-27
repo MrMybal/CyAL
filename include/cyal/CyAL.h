@@ -1,0 +1,12 @@
+#pragma once
+#include "cyal/Builder.h"
+#include "cyal/Diagnostic.h"
+#include "cyal/Document.h"
+#include "cyal/Executable.h"
+#include "cyal/Instance.h"
+#include "cyal/Library.h"
+#include "cyal/NoteRouter.h"
+#include "cyal/Player.h"
+#include "cyal/Program.h"
+#include "cyal/Resource.h"
+#include "cyal/Source.h"

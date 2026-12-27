@@ -1,0 +1,54 @@
+// A room of eight echoes that feed each other. All of them live in one array, a part for each.
+module demo.reverb;
+
+import cy.math.{min, pow};
+
+const int lines = 8;
+const int room = 8192; // Frames of each part: 42 ms at 192 kHz.
+
+// Length of an echo, in frames. Different ones avoid a metallic sound.
+int path(double seconds) {
+    return min(int(seconds * sampleRate), room - 1);
+}
+
+// What an echo keeps at each turn, to lose 60 dB in this time.
+float kept(int frames, double decay) {
+    return float(pow(10.0, -3.0 * double(frames) / (decay * sampleRate)));
+}
+
+pub effect Reverb {
+    in  audio<2> x;
+    out audio<2> y;
+    param double decay = 1.8 range(0.1, 20.0) unit(seconds) scale(logarithmic) id("decay");
+    param float damping = 0.3 range(0.0, 0.95) unit(percent) id("damping");
+    param float mix = 0.3 range(0.0, 1.0) unit(percent) smooth(0.02) id("mix");
+
+    tail = endless; // As long as the decay decides.
+    const int length[lines] = {path(0.02531), path(0.02693), path(0.02896), path(0.03075),
+                               path(0.03224), path(0.03381), path(0.03531), path(0.03667)};
+    derived float keep[lines] = {kept(length[0], decay), kept(length[1], decay),
+                                 kept(length[2], decay), kept(length[3], decay),
+                                 kept(length[4], decay), kept(length[5], decay),
+                                 kept(length[6], decay), kept(length[7], decay)};
+    state float memory[lines * room] = 0.0 id("memory");
+    state float soft[lines] = 0.0 id("soft"); // Loses the high frequencies, at each turn.
+    state int now = 0 id("now");
+
+    sample {
+        float sum = 0.0;
+        for (int i = 0; i < lines; ++i) {
+            int back = (now - length[i] + room) % room;
+            soft[i] = memory[i * room + back] * (1.0 - damping) + soft[i] * damping;
+            sum += soft[i];
+        }
+        audio<2> wet = 0.0;
+        for (int i = 0; i < lines; ++i) {
+            // Each side enters by one echo out of two, and comes back by all of them.
+            float input = x[i % 2];
+            memory[i * room + now] = input + (soft[i] - sum * 0.25) * keep[i];
+            wet[i % 2] += soft[i] * 0.5;
+        }
+        now = (now + 1) % room;
+        y = x * (1.0 - mix) + wet * mix;
+    }
+}

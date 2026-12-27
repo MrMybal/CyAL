@@ -1,0 +1,68 @@
+// A limiter that sees 64 frames ahead: the gain is already low when the peak comes out.
+module demo.limiter;
+
+pub effect Limiter {
+    in  audio<2> x;
+    out audio<2> y;
+    param double ceiling = 0.9 range(0.01, 1.0) unit(gain) scale(logarithmic) id("ceiling");
+    param double release = 0.05 range(0.0, 2.0) unit(seconds) id("release");
+
+    latency = 64.0; // The host delays by as much what plays beside.
+    tail = 0.0;
+    derived double fall = 1.0 / (1.0 + release * sampleRate);
+    state delay<2> line(64.0) id("line");
+    state delay<1> gains(64.0) id("gains");
+    state double frame = 0.0 id("frame");
+    state double before = 1.0 id("before"); // smallest gain of the last 64 frames
+    state double now = 1.0 id("now");       // and of the ones since
+    state double held = 1.0 id("held");
+    state double sum = 0.0 id("sum");
+
+    sample {
+        double left = x[0];
+        double right = x[1];
+        if (left < 0.0) { left = -left; }
+        if (right < 0.0) { right = -right; }
+        if (right > left) { left = right; }
+        double needed = 1.0;
+        if (left > ceiling) { needed = ceiling / left; }
+
+        frame += 1.0;
+        if (frame >= 64.0) { frame = 0.0; before = now; now = 1.0; }
+        if (needed < now) { now = needed; }
+        double low = now;
+        if (before < low) { low = before; }
+
+        // Down at once, up slowly. The mean of 64 frames makes a slope of the step.
+        held += (1.0 - held) * fall;
+        if (held > low) { held = low; }
+        float gain = float(held);
+        gains.write(gain);
+        sum += gain - gains.read(64.0);
+        line.write(x);
+        y = line.read(64.0) * float(sum / 64.0);
+    }
+}
+
+// What the limiter takes away: silence as long as it does nothing. The graph delays x by itself.
+pub effect Removed {
+    in  audio<2> x;
+    out audio<2> y;
+    node limiter = Limiter() id("limiter");
+    node difference = Difference() id("difference");
+    publish limiter.ceiling as ceiling id("ceiling");
+
+    graph {
+        x -> limiter.x;
+        x -> difference.a;
+        limiter.y -> difference.b;
+        difference.y -> y;
+    }
+}
+
+processor Difference {
+    in  audio<2> a;
+    in  audio<2> b;
+    out audio<2> y;
+    sample { y = a - b; }
+}

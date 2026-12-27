@@ -1,0 +1,32 @@
+// One to four voices that read the same delay, each one at its own moment of the swing.
+module demo.chorus;
+
+import studio.tools.{swing, turned};
+
+const int most = 4;
+
+pub effect Chorus {
+    in  audio<2> x;
+    out audio<2> y;
+    param int voices = 3 range(1, 4) id("voices");
+    param double rate = 0.6 range(0.01, 10.0) unit(hertz) scale(logarithmic) id("rate");
+    param double depth = 0.004 range(0.0, 0.01) unit(seconds) smooth(0.05) id("depth");
+    param float mix = 0.5 range(0.0, 1.0) unit(percent) smooth(0.01) id("mix");
+
+    tail = 0.022 * sampleRate;
+    state delay<2> line(0.022 * sampleRate) id("line");
+    state double phase = 0.0 id("phase");
+
+    sample {
+        line.write(x);
+        audio<2> sum = 0.0;
+        for (int i = 0; i < most; ++i) {
+            if (i < voices) {
+                double moment = swing(phase + double(i) / double(voices));
+                sum += line.read((0.012 + depth * moment) * sampleRate);
+            }
+        }
+        phase = turned(phase, rate / sampleRate);
+        y = x * (1.0 - mix) + sum * (mix / float(voices));
+    }
+}

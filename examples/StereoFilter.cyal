@@ -1,0 +1,47 @@
+// A low-pass filter that a host modulates. The same filter follows each channel by itself.
+module demo.filter;
+
+import cy.dsp.{BiquadCell, PreparedBiquad};
+
+pub effect StereoFilter {
+    in  audio<2> x;
+    out audio<2> y;
+    param double cutoff = 1000.0 range(20.0, 20000.0) unit(hertz) scale(logarithmic)
+        group("Filter") id("cutoff");
+    param double q = 0.7 range(0.1, 10.0) group("Filter") id("q");
+    param choice listen = both choices(both id("both"), middle id("middle"), sides id("sides"))
+        group("Output") id("listen");
+    param float gain = 1.0 range(0.0, 2.0) unit(gain) smooth(0.01) group("Output") id("gain");
+    param bool on = true id("on");
+
+    // Computed again when one of its settings moves.
+    derived PreparedBiquad lowPass = PreparedBiquad.lowPass(sampleRate, cutoff, q);
+    state BiquadCell filter id("filter");
+
+    sample {
+        audio<2> z = filter.next(lowPass, x); // one memory for each channel
+        if (listen == listen.middle) {
+            float middle = (z[0] + z[1]) * 0.5;
+            z = middle;
+        }
+        if (listen == listen.sides) {
+            float side = (z[0] - z[1]) * 0.5;
+            z[0] = side;
+            z[1] = -side;
+        }
+        if (on) { y = z * gain; } else { y = x; }
+    }
+}
+
+// The same calculation on one channel, to compare.
+pub effect MonoFilter {
+    in  audio<1> x;
+    out audio<1> y;
+    param double cutoff = 1000.0 range(20.0, 20000.0) unit(hertz) scale(logarithmic) id("cutoff");
+    param double q = 0.7 range(0.1, 10.0) id("q");
+
+    derived PreparedBiquad lowPass = PreparedBiquad.lowPass(sampleRate, cutoff, q);
+    state BiquadCell filter id("filter");
+
+    sample { y = filter.next(lowPass, x); }
+}

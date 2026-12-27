@@ -1,0 +1,72 @@
+{
+  "version": 5,
+  "cmakeMinimumRequired": { "major": 3, "minor": 24, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "windows-x64",
+      "displayName": "Windows x64, MSVC 2022",
+      "generator": "Visual Studio 17 2022",
+      "architecture": "x64",
+      "binaryDir": "${sourceDir}/build/windows-x64",
+      "cacheVariables": { "CYAL_WARNINGS_AS_ERRORS": "ON" }
+    },
+    {
+      "name": "windows-x64-asan",
+      "displayName": "Windows x64, MSVC 2022, AddressSanitizer",
+      "inherits": "windows-x64",
+      "binaryDir": "${sourceDir}/build/windows-x64-asan",
+      "cacheVariables": { "CYAL_SANITIZE_ADDRESS": "ON" }
+    },
+    {
+      "name": "windows-x64-cyaudiocore",
+      "displayName": "Windows x64, MSVC 2022, with the adapter for CyAudioCore",
+      "inherits": "windows-x64",
+      "binaryDir": "${sourceDir}/build/windows-x64-cyaudiocore",
+      "cacheVariables": { "CYAL_CYAUDIOCORE_SOURCE": "${sourceDir}/../CyAudioCore" }
+    },
+    {
+      "name": "windows-x64-clang",
+      "displayName": "Windows x64, clang-cl and Ninja, from a Visual Studio developer prompt",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/windows-x64-clang",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_CXX_COMPILER": "clang-cl",
+        "CYAL_WARNINGS_AS_ERRORS": "ON"
+      }
+    }
+  ],
+  "buildPresets": [
+    { "name": "windows-x64", "configurePreset": "windows-x64", "configuration": "Release" },
+    { "name": "windows-x64-asan", "configurePreset": "windows-x64-asan", "configuration": "RelWithDebInfo" },
+    {
+      "name": "windows-x64-cyaudiocore",
+      "configurePreset": "windows-x64-cyaudiocore",
+      "configuration": "Release",
+      "targets": ["CyALAdapterTests"]
+    },
+    { "name": "windows-x64-clang", "configurePreset": "windows-x64-clang" }
+  ],
+  "testPresets": [
+    {
+      "name": "windows-x64",
+      "configurePreset": "windows-x64",
+      "configuration": "Release",
+      "output": { "outputOnFailure": true },
+      "execution": { "noTestsAction": "error", "jobs": 8 }
+    },
+    {
+      "name": "windows-x64-asan",
+      "inherits": "windows-x64",
+      "configurePreset": "windows-x64-asan",
+      "configuration": "RelWithDebInfo"
+    },
+    {
+      "name": "windows-x64-cyaudiocore",
+      "inherits": "windows-x64",
+      "configurePreset": "windows-x64-cyaudiocore",
+      "filter": { "include": { "name": "^CyAudioCore$" } }
+    },
+    { "name": "windows-x64-clang", "inherits": "windows-x64", "configurePreset": "windows-x64-clang" }
+  ]
+}

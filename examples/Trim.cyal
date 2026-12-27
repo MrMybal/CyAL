@@ -1,0 +1,24 @@
+// Stereo gain, then the same gain published by an effect.
+module demo.level;
+
+pub processor Level {
+    in  audio<2> x;
+    out audio<2> y;
+    param float gain = 0.5 range(0.0, 2.0) id("gain");
+
+    sample {
+        y = x * gain; // both channels
+    }
+}
+
+pub effect Trim {
+    in  audio<2> source;
+    out audio<2> result;
+    node level = Level() id("main-level");
+    publish level.gain as amount id("amount");
+
+    graph {
+        source -> level.x;
+        level.y -> result;
+    }
+}

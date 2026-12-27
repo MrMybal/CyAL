@@ -1,0 +1,10 @@
+// A bell of two notes, soft and loud, with the noise of its damper. Made for the examples of CyAL.
+<group> loop_mode=loop_continuous loop_crossfade=0.01 pitch_keycenter=sample
+<region> sample=LowSoft.wav  lokey=0  hikey=59  xfout_lovel=60 xfout_hivel=100
+<region> sample=LowLoud.wav  lokey=0  hikey=59  xfin_lovel=60  xfin_hivel=100
+<region> sample=HighSoft.wav lokey=60 hikey=127 xfout_lovel=60 xfout_hivel=100
+<region> sample=HighLoud.wav lokey=60 hikey=127 xfin_lovel=60  xfin_hivel=100
+<group> trigger=release rt_decay=6
+<region> sample=Damper.wav pitch_keycenter=60 lokey=0  hikey=59  volume=-6 seq_length=2 seq_position=1
+<region> sample=Damper.wav pitch_keycenter=62 lokey=0  hikey=59  volume=-6 seq_length=2 seq_position=2
+<region> sample=Damper.wav pitch_keycenter=72 lokey=60 hikey=127 volume=-9

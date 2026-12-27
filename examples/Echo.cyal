@@ -1,0 +1,23 @@
+// Two seconds of echo at any sample rate, with a feedback that crosses from one side to the other.
+module demo.echo;
+
+pub effect Echo {
+    in  audio<2> x;
+    out audio<2> y;
+    param double time = 0.5 range(0.0, 2.0) unit(seconds) smooth(0.05) id("time");
+    param float feedback = 0.5 range(0.0, 0.95) unit(percent) id("feedback");
+    param float mix = 0.5 range(0.0, 1.0) unit(percent) smooth(0.01) id("mix");
+    param float cross = 0.0 range(0.0, 1.0) unit(percent) id("cross");
+
+    tail = endless; // As long as the feedback decides.
+    state delay<2> line(2.0 * sampleRate) id("line");
+
+    sample {
+        audio<2> old = line.read(time * sampleRate);
+        audio<2> back = old * (1.0 - cross);
+        back[0] += old[1] * cross;
+        back[1] += old[0] * cross;
+        line.write(x + back * feedback);
+        y = x * (1.0 - mix) + old * mix;
+    }
+}

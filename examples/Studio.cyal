@@ -1,0 +1,32 @@
+// What the other examples share. A file imports it by the name below, wherever this one is.
+module studio.tools;
+
+import cy.math.{decibelsToGain, floor, sin, tanh};
+
+// A soft limit: a quiet sound keeps its level, a loud one never goes beyond 1 / drive.
+pub float soften(float x, float drive) {
+    return tanh(x * drive) / drive;
+}
+
+// From 0 to 1 and back, for a phase counted in turns.
+pub double swing(double phase) {
+    return 0.5 + 0.5 * sin(6.283185307179586 * phase);
+}
+
+// The phase of the next frame, from 0 to 1.
+pub double turned(double phase, double step) {
+    double next = phase + step;
+    return next - floor(next);
+}
+
+pub effect SmoothDrive {
+    in  audio<2> x;
+    out audio<2> y;
+    param float drive = 0.0 range(0.0, 36.0) unit(decibels) smooth(0.02) id("drive");
+    param float level = 0.0 range(-36.0, 0.0) unit(decibels) smooth(0.02) id("level");
+
+    sample {
+        float gain = decibelsToGain(drive);
+        y = soften(x, gain) * gain * decibelsToGain(level);
+    }
+}

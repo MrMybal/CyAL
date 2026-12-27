@@ -1,0 +1,1509 @@
+{
+  "schemaVersion": 1,
+  "name": "CyAL",
+  "version": "0.8.0",
+  "defaultLocale": "en",
+  "locales": [
+    {
+      "code": "en",
+      "label": "English"
+    },
+    {
+      "code": "fr",
+      "label": "Français"
+    }
+  ],
+  "aliases": {},
+  "pages": [
+    {
+      "id": "automation",
+      "title": "Ramps and modulation",
+      "description": "Drive a compressor from the host and interpret its control output.",
+      "section": "Writing programs",
+      "order": 6,
+      "parent": "language",
+      "previous": "graph",
+      "next": "voices",
+      "revision": "1",
+      "locale": "en",
+      "html": "<h2 id=\"ramps\">Set the base and the modulation<a class=\"heading-anchor\" href=\"#/en/automation/ramps\" aria-label=\"Link to Set the base and the modulation\">#</a></h2><p>Use <a href=\"#/en/trim/inspect\">the CLI</a> to set an instant attack and move the threshold over four frames. At frame 4, start a second ramp that subtracts 0.5 from the compression amount.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>powershell</span><button type=\"button\" data-copy-code>Copy</button></div><pre><code class=\"language-powershell\"><span class=\"code-line\" id=\"L1\" data-line=\"1\">&amp; $cyalc render examples/Compressor.cyal --frames 9 --unconnected side --event 0:attack=0.0 --event 0:threshold=0.5,4 --modulation 4:amount=-0.5,4</span></code></pre></div><table>\n<thead>\n<tr>\n<th>Frame</th>\n<th>Left</th>\n<th>Right</th>\n<th>Reduction</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>0</td>\n<td>0.4375</td>\n<td>0.4375</td>\n<td>0.5625</td>\n</tr>\n<tr>\n<td>4</td>\n<td>0.625</td>\n<td>0.625</td>\n<td>0.375</td>\n</tr>\n<tr>\n<td>8</td>\n<td>0.875</td>\n<td>0.875</td>\n<td>0.125</td>\n</tr>\n</tbody></table>\n<p>With the default input of 1, each audio output plus the reduction equals 1. The last column is a control signal. Save the base setting in a preset. Modulation is added separately, and the result is limited to the declared range.</p>\n<h2 id=\"side\">Select the detector input<a class=\"heading-anchor\" href=\"#/en/automation/side\" aria-label=\"Link to Select the detector input\">#</a></h2><p><code>--unconnected side</code> makes the compressor listen to its main input. Remove that option and pass <code>--input &quot;1,1,0,0&quot;</code>. The first pair carries the sound, the second is a connected, silent sidechain. The gain now stays at 1. Hosts report this distinction with <code>CYAL_UNCONNECTED</code> and <code>CYAL_SILENT</code>.</p>\n<h2 id=\"metadata\">Describe the controls<a class=\"heading-anchor\" href=\"#/en/automation/metadata\" aria-label=\"Link to Describe the controls\">#</a></h2><p>Use <code>unit</code>, <code>group</code>, <code>range</code> and <code>scale</code> to describe a setting to the host. A positive logarithmic range suits a frequency. <code>smooth</code> specifies a time in seconds. A <code>derived</code> coefficient follows its inputs as they change, including during a ramp. See <code>examples/StereoFilter.cyal</code> for per-channel filter state.</p>\n",
+      "text": "Set the base and the modulation # Use the CLI to set an instant attack and move the threshold over four frames. At frame 4, start a second ramp that subtracts 0.5 from the compression amount. powershell Copy & $cyalc render examples/Compressor.cyal --frames 9 --unconnected side --event 0:attack=0.0 --event 0:threshold=0.5,4 --modulation 4:amount=-0.5,4 Frame Left Right Reduction 0 0.4375 0.4375 0.5625 4 0.625 0.625 0.375 8 0.875 0.875 0.125 With the default input of 1, each audio output plus the reduction equals 1. The last column is a control signal. Save the base setting in a preset. Modulation is added separately, and the result is limited to the declared range. Select the detector input # --unconnected side makes the compressor listen to its main input. Remove that option and pass --input \"1,1,0,0\" . The first pair carries the sound, the second is a connected, silent sidechain. The gain now stays at 1. Hosts report this distinction with CYAL_UNCONNECTED and CYAL_SILENT . Describe the controls # Use unit , group , range and scale to describe a setting to the host. A positive logarithmic range suits a frequency. smooth specifies a time in seconds. A derived coefficient follows its inputs as they change, including during a ramp. See examples/StereoFilter.cyal for per-channel filter state. & $cyalc render examples/Compressor.cyal --frames 9 --unconnected side --event 0:attack=0.0 --event 0:threshold=0.5,4 --modulation 4:amount=-0.5,4",
+      "headings": [
+        {
+          "id": "ramps",
+          "text": "Set the base and the modulation",
+          "level": 2
+        },
+        {
+          "id": "side",
+          "text": "Select the detector input",
+          "level": 2
+        },
+        {
+          "id": "metadata",
+          "text": "Describe the controls",
+          "level": 2
+        }
+      ],
+      "anchors": [
+        "L1"
+      ],
+      "searchSections": [
+        {
+          "anchor": "ramps",
+          "start": 34,
+          "end": 673
+        },
+        {
+          "anchor": "side",
+          "start": 702,
+          "end": 989
+        },
+        {
+          "anchor": "metadata",
+          "start": 1014,
+          "end": 1310
+        }
+      ],
+      "languages": [
+        "powershell"
+      ],
+      "code": "& $cyalc render examples/Compressor.cyal --frames 9 --unconnected side --event 0:attack=0.0 --event 0:threshold=0.5,4 --modulation 4:amount=-0.5,4",
+      "assets": [],
+      "links": [
+        "#/en/trim/inspect"
+      ],
+      "kind": "guide"
+    },
+    {
+      "id": "controllers",
+      "title": "MIDI and transport",
+      "description": "Split a keyboard, control track volume and follow a simulated song clock.",
+      "section": "Writing programs",
+      "order": 8,
+      "parent": "language",
+      "previous": "voices",
+      "next": "host",
+      "revision": "1",
+      "locale": "en",
+      "html": "<h2 id=\"split\">Split the keyboard<a class=\"heading-anchor\" href=\"#/en/controllers/split\" aria-label=\"Link to Split the keyboard\">#</a></h2><p><code>StudioKeys</code> emits actions for the host. Run this in the <a href=\"#/en/trim/inspect\">example session</a>. The prefixes <code>keys/</code> and <code>surface/</code> choose two different MIDI inputs.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>powershell</span><button type=\"button\" data-copy-code>Copy</button></div><pre><code class=\"language-powershell\"><span class=\"code-line\" id=\"L1\" data-line=\"1\">&amp; $cyalc render examples/StudioKeys.cyal --entry StudioKeys --frames 6 --midi 1:keys/noteOn=48,0.75 --midi 3:surface/control=21,0.25</span></code></pre></div><div class=\"code-block\"><div class=\"code-toolbar\"><span>text</span><button type=\"button\" data-copy-code>Copy</button></div><pre><code class=\"language-text\"><span class=\"code-line\" id=\"code-2-L1\" data-line=\"1\">1 bass.noteOn(60, 0.75, 1)</span><span class=\"code-line\" id=\"code-2-L2\" data-line=\"2\">3 track/selected/volume.set(0.25)</span><span class=\"code-line\" id=\"code-2-L3\" data-line=\"3\">3 surface.consume, event 1</span></code></pre></div><p>The split defaults to key 60. The bass receives key 48 transposed up by 12 semitones. Control 21 requests a volume change and consumes the original event. Try a key above 60 to see a lead action.</p>\n<h2 id=\"release\">Release the right note<a class=\"heading-anchor\" href=\"#/en/controllers/release\" aria-label=\"Link to Release the right note\">#</a></h2><p>Use <code>NoteRouter</code> in the host to remember the output that each input started. If transposition changes before release, stop the original pitch. <code>examples/SharedKeyboard.cpp</code> demonstrates the same rule with two keyboards, a control surface and an application, all simulated.</p>\n<h2 id=\"transport\">Follow the song<a class=\"heading-anchor\" href=\"#/en/controllers/transport\" aria-label=\"Link to Follow the song\">#</a></h2><p>Run <code>&amp; $cyalc render examples/StudioKeys.cyal --entry Metronome --frames 24001 --tempo 120 --rate 48000</code>. Playback starts on frame 0 in 4/4. The next beat falls 24,000 frames later. The program accents the first beat of the bar.</p>\n<p>For block processing, send transport changes in <code>BlockEvents::song</code>. At the same frame the engine applies transport, parameters, controls, MIDI and single-note modulation in that order, then computes the sample.</p>\n",
+      "text": "Split the keyboard # StudioKeys emits actions for the host. Run this in the example session . The prefixes keys/ and surface/ choose two different MIDI inputs. powershell Copy & $cyalc render examples/StudioKeys.cyal --entry StudioKeys --frames 6 --midi 1:keys/noteOn=48,0.75 --midi 3:surface/control=21,0.25 text Copy 1 bass.noteOn(60, 0.75, 1) 3 track/selected/volume.set(0.25) 3 surface.consume, event 1 The split defaults to key 60. The bass receives key 48 transposed up by 12 semitones. Control 21 requests a volume change and consumes the original event. Try a key above 60 to see a lead action. Release the right note # Use NoteRouter in the host to remember the output that each input started. If transposition changes before release, stop the original pitch. examples/SharedKeyboard.cpp demonstrates the same rule with two keyboards, a control surface and an application, all simulated. Follow the song # Run & $cyalc render examples/StudioKeys.cyal --entry Metronome --frames 24001 --tempo 120 --rate 48000 . Playback starts on frame 0 in 4/4. The next beat falls 24,000 frames later. The program accents the first beat of the bar. For block processing, send transport changes in BlockEvents::song . At the same frame the engine applies transport, parameters, controls, MIDI and single-note modulation in that order, then computes the sample. & $cyalc render examples/StudioKeys.cyal --entry StudioKeys --frames 6 --midi 1:keys/noteOn=48,0.75 --midi 3:surface/control=21,0.25 1 bass.noteOn(60, 0.75, 1) 3 track/selected/volume.set(0.25) 3 surface.consume, event 1",
+      "headings": [
+        {
+          "id": "split",
+          "text": "Split the keyboard",
+          "level": 2
+        },
+        {
+          "id": "release",
+          "text": "Release the right note",
+          "level": 2
+        },
+        {
+          "id": "transport",
+          "text": "Follow the song",
+          "level": 2
+        }
+      ],
+      "anchors": [
+        "L1",
+        "code-2-L1",
+        "code-2-L2",
+        "code-2-L3"
+      ],
+      "searchSections": [
+        {
+          "anchor": "split",
+          "start": 21,
+          "end": 602
+        },
+        {
+          "anchor": "release",
+          "start": 628,
+          "end": 896
+        },
+        {
+          "anchor": "transport",
+          "start": 915,
+          "end": 1353
+        }
+      ],
+      "languages": [
+        "powershell",
+        "text"
+      ],
+      "code": "& $cyalc render examples/StudioKeys.cyal --entry StudioKeys --frames 6 --midi 1:keys/noteOn=48,0.75 --midi 3:surface/control=21,0.25\n1 bass.noteOn(60, 0.75, 1)\n3 track/selected/volume.set(0.25)\n3 surface.consume, event 1",
+      "assets": [],
+      "links": [
+        "#/en/trim/inspect"
+      ],
+      "kind": "guide"
+    },
+    {
+      "id": "graph",
+      "title": "Edit a signal graph",
+      "description": "Follow the stereo path, insert a node and verify the resulting gain.",
+      "section": "Writing programs",
+      "order": 5,
+      "parent": "language",
+      "previous": "language",
+      "next": "automation",
+      "revision": "1",
+      "locale": "en",
+      "html": "<h2 id=\"path\">Follow one frame<a class=\"heading-anchor\" href=\"#/en/graph/path\" aria-label=\"Link to Follow one frame\">#</a></h2><p>In <code>examples/Trim.cyal</code> the first cable carries both channels from <code>source</code> to <code>level.x</code>. The second takes <code>level.y</code> to <code>result</code>. Select the middle node for a link to the sample values. The text view lists every connection.</p>\n<figure data-cydoc-module=\"graph\" data-cydoc-id=\"trim-flow\" data-config=\"{&quot;id&quot;:&quot;trim-flow&quot;,&quot;title&quot;:&quot;Trim · stereo signal path&quot;,&quot;nodes&quot;:[{&quot;id&quot;:&quot;source&quot;,&quot;title&quot;:&quot;Input · source&quot;,&quot;x&quot;:0,&quot;y&quot;:0,&quot;description&quot;:&quot;The host supplies the left and right channels.&quot;,&quot;outputs&quot;:[{&quot;id&quot;:&quot;source&quot;,&quot;label&quot;:&quot;source&quot;,&quot;type&quot;:&quot;audio&quot;}]},{&quot;id&quot;:&quot;main-level&quot;,&quot;title&quot;:&quot;Level · main-level&quot;,&quot;x&quot;:300,&quot;y&quot;:0,&quot;description&quot;:&quot;The amount parameter scales both samples in the frame.&quot;,&quot;inputs&quot;:[{&quot;id&quot;:&quot;x&quot;,&quot;label&quot;:&quot;x&quot;,&quot;type&quot;:&quot;audio&quot;}],&quot;outputs&quot;:[{&quot;id&quot;:&quot;y&quot;,&quot;label&quot;:&quot;y&quot;,&quot;type&quot;:&quot;audio&quot;}],&quot;link&quot;:&quot;doc:trim#render&quot;,&quot;href&quot;:&quot;#/en/trim/render&quot;},{&quot;id&quot;:&quot;result&quot;,&quot;title&quot;:&quot;Output · result&quot;,&quot;x&quot;:600,&quot;y&quot;:0,&quot;description&quot;:&quot;The processed signal returns to the host.&quot;,&quot;inputs&quot;:[{&quot;id&quot;:&quot;result&quot;,&quot;label&quot;:&quot;result&quot;,&quot;type&quot;:&quot;audio&quot;}]}],&quot;links&quot;:[{&quot;from&quot;:[&quot;source&quot;,&quot;source&quot;],&quot;to&quot;:[&quot;main-level&quot;,&quot;x&quot;]},{&quot;from&quot;:[&quot;main-level&quot;,&quot;y&quot;],&quot;to&quot;:[&quot;result&quot;,&quot;result&quot;]}]}\"><p>Trim · stereo signal path · 3 nodes</p></figure><p>The source calls the node <code>level</code>. Its stable ID is <code>main-level</code>. Use the ID for editing, and <code>amount</code> for automation. A cable must connect ports with matching channel counts.</p>\n<h2 id=\"insert\">Insert a second gain<a class=\"heading-anchor\" href=\"#/en/graph/insert\" aria-label=\"Link to Insert a second gain\">#</a></h2><p>Preview the change in the <a href=\"#/en/trim/inspect\">same PowerShell session</a>.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>powershell</span><button type=\"button\" data-copy-code>Copy</button></div><pre><code class=\"language-powershell\"><span class=\"code-line\" id=\"L1\" data-line=\"1\">&amp; $cyalc edit examples/Trim.cyal Trim --insert Level second main-level/y result</span></code></pre></div><p>The printed program now connects <code>level.y</code> to <code>second.x</code> and <code>second.y</code> to <code>result</code>. The original file stays intact. To hear the effect numerically, save the edit on a fresh copy.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>powershell</span><button type=\"button\" data-copy-code>Copy</button></div><pre><code class=\"language-powershell\"><span class=\"code-line\" id=\"code-2-L1\" data-line=\"1\">Copy-Item examples/Trim.cyal build/TwoGains.cyal</span><span class=\"code-line\" id=\"code-2-L2\" data-line=\"2\">&amp; $cyalc edit build/TwoGains.cyal Trim --insert Level second main-level/y result --write</span><span class=\"code-line\" id=\"code-2-L3\" data-line=\"3\">&amp; $cyalc render build/TwoGains.cyal --entry Trim --frames 1 --input &quot;1,-0.5&quot;</span></code></pre></div><p>Expect <code>0: 0.25 -0.125</code>. Each gain starts at 0.5, so a signal passes through two halvings. Only the original gain is exposed as <code>amount</code>.</p>\n<h2 id=\"undo\">Keep an edit reversible<a class=\"heading-anchor\" href=\"#/en/graph/undo\" aria-label=\"Link to Keep an edit reversible\">#</a></h2><p><code>cyalc edit</code> applies its operations as a group. With <code>--write</code> it saves a valid result and uses a separate <code>.layout</code> file for card positions. In an editor use <code>Document</code> to undo a group, keep comments and continue playing the <a href=\"#/en/live/publish\">last valid program</a> during a correction.</p>\n",
+      "text": "Follow one frame # In examples/Trim.cyal the first cable carries both channels from source to level.x . The second takes level.y to result . Select the middle node for a link to the sample values. The text view lists every connection. Trim · stereo signal path · 3 nodes The source calls the node level . Its stable ID is main-level . Use the ID for editing, and amount for automation. A cable must connect ports with matching channel counts. Insert a second gain # Preview the change in the same PowerShell session . powershell Copy & $cyalc edit examples/Trim.cyal Trim --insert Level second main-level/y result The printed program now connects level.y to second.x and second.y to result . The original file stays intact. To hear the effect numerically, save the edit on a fresh copy. powershell Copy Copy-Item examples/Trim.cyal build/TwoGains.cyal & $cyalc edit build/TwoGains.cyal Trim --insert Level second main-level/y result --write & $cyalc render build/TwoGains.cyal --entry Trim --frames 1 --input \"1,-0.5\" Expect 0: 0.25 -0.125 . Each gain starts at 0.5, so a signal passes through two halvings. Only the original gain is exposed as amount . Keep an edit reversible # cyalc edit applies its operations as a group. With --write it saves a valid result and uses a separate .layout file for card positions. In an editor use Document to undo a group, keep comments and continue playing the last valid program during a correction. & $cyalc edit examples/Trim.cyal Trim --insert Level second main-level/y result Copy-Item examples/Trim.cyal build/TwoGains.cyal & $cyalc edit build/TwoGains.cyal Trim --insert Level second main-level/y result --write & $cyalc render build/TwoGains.cyal --entry Trim --frames 1 --input \"1,-0.5\"",
+      "headings": [
+        {
+          "id": "path",
+          "text": "Follow one frame",
+          "level": 2
+        },
+        {
+          "id": "insert",
+          "text": "Insert a second gain",
+          "level": 2
+        },
+        {
+          "id": "undo",
+          "text": "Keep an edit reversible",
+          "level": 2
+        }
+      ],
+      "anchors": [
+        "L1",
+        "code-2-L1",
+        "code-2-L2",
+        "code-2-L3"
+      ],
+      "searchSections": [
+        {
+          "anchor": "path",
+          "start": 19,
+          "end": 442
+        },
+        {
+          "anchor": "insert",
+          "start": 466,
+          "end": 1153
+        },
+        {
+          "anchor": "undo",
+          "start": 1180,
+          "end": 1437
+        }
+      ],
+      "languages": [
+        "powershell"
+      ],
+      "code": "& $cyalc edit examples/Trim.cyal Trim --insert Level second main-level/y result\nCopy-Item examples/Trim.cyal build/TwoGains.cyal\n& $cyalc edit build/TwoGains.cyal Trim --insert Level second main-level/y result --write\n& $cyalc render build/TwoGains.cyal --entry Trim --frames 1 --input \"1,-0.5\"",
+      "assets": [],
+      "links": [
+        "#/en/trim/render",
+        "#/en/trim/inspect",
+        "#/en/live/publish"
+      ],
+      "kind": "guide"
+    },
+    {
+      "id": "host",
+      "title": "Embed the C++ library",
+      "description": "Install the CMake package, compile a source file and process a block in place.",
+      "section": "Host integration",
+      "order": 9,
+      "previous": "controllers",
+      "next": "live",
+      "revision": "1",
+      "locale": "en",
+      "html": "<h2 id=\"install\">Link your host<a class=\"heading-anchor\" href=\"#/en/host/install\" aria-label=\"Link to Link your host\">#</a></h2><p>After the <a href=\"#/en/setup/native\">Windows build</a>, install to a local prefix.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>powershell</span><button type=\"button\" data-copy-code>Copy</button></div><pre><code class=\"language-powershell\"><span class=\"code-line\" id=\"L1\" data-line=\"1\">cmake --install build/windows-x64 --config Release --prefix &quot;$PWD/out&quot;</span></code></pre></div><p>Pass that absolute <code>out</code> path as <code>CMAKE_PREFIX_PATH</code> when configuring your C++20 project. Add these lines after creating the <code>host</code> target.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>cmake</span><button type=\"button\" data-copy-code>Copy</button></div><pre><code class=\"language-cmake\"><span class=\"code-line\" id=\"code-2-L1\" data-line=\"1\"><span class=\"token keyword\">find_package</span><span class=\"token punctuation\">(</span>CyAL <span class=\"token number\">0.8</span> CONFIG REQUIRED<span class=\"token punctuation\">)</span></span><span class=\"code-line\" id=\"code-2-L2\" data-line=\"2\"><span class=\"token keyword\">target_link_libraries</span><span class=\"token punctuation\">(</span>host <span class=\"token namespace\">PRIVATE</span> <span class=\"token inserted class-name\">CyAL::CyAL</span><span class=\"token punctuation\">)</span></span></code></pre></div><h2 id=\"block\">Process a mono block<a class=\"heading-anchor\" href=\"#/en/host/block\" aria-label=\"Link to Process a mono block\">#</a></h2><p>The complete example in <code>tests/consumer/main.cpp</code> defines a mono <code>Gain</code> with one parameter at index 0. This helper accepts that source and a four-sample array. Pass four ones to get <code>0.5, 0.5, 1, 1</code>.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>cpp</span><button type=\"button\" data-copy-code>Copy</button></div><pre><code class=\"language-cpp\"><span class=\"code-line\" id=\"code-3-L1\" data-line=\"1\"><span class=\"token macro property\"><span class=\"token directive-hash\">#</span><span class=\"token directive keyword\">include</span> <span class=\"token string\">&lt;cyal/CyAL.h></span></span></span><span class=\"code-line\" id=\"code-3-L2\" data-line=\"2\"> </span><span class=\"code-line\" id=\"code-3-L3\" data-line=\"3\"><span class=\"token keyword\">bool</span> <span class=\"token function\">renderGain</span><span class=\"token punctuation\">(</span><span class=\"token keyword\">const</span> cyal<span class=\"token double-colon punctuation\">::</span>SourceFile<span class=\"token operator\">&amp;</span> source<span class=\"token punctuation\">,</span> <span class=\"token keyword\">float</span> <span class=\"token punctuation\">(</span><span class=\"token operator\">&amp;</span>samples<span class=\"token punctuation\">)</span><span class=\"token punctuation\">[</span><span class=\"token number\">4</span><span class=\"token punctuation\">]</span><span class=\"token punctuation\">)</span> <span class=\"token punctuation\">{</span></span><span class=\"code-line\" id=\"code-3-L4\" data-line=\"4\">    <span class=\"token keyword\">const</span> <span class=\"token keyword\">auto</span> result <span class=\"token operator\">=</span> cyal<span class=\"token double-colon punctuation\">::</span><span class=\"token function\">compile</span><span class=\"token punctuation\">(</span>source<span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-3-L5\" data-line=\"5\">    <span class=\"token keyword\">if</span> <span class=\"token punctuation\">(</span><span class=\"token operator\">!</span>result<span class=\"token punctuation\">.</span>program<span class=\"token punctuation\">)</span> <span class=\"token keyword\">return</span> <span class=\"token boolean\">false</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-3-L6\" data-line=\"6\">    <span class=\"token keyword\">auto</span> instance <span class=\"token operator\">=</span> cyal<span class=\"token double-colon punctuation\">::</span><span class=\"token class-name\">Instance</span><span class=\"token double-colon punctuation\">::</span><span class=\"token function\">create</span><span class=\"token punctuation\">(</span>result<span class=\"token punctuation\">.</span>program<span class=\"token punctuation\">,</span> <span class=\"token string\">\"Gain\"</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-3-L7\" data-line=\"7\">    <span class=\"token keyword\">if</span> <span class=\"token punctuation\">(</span><span class=\"token operator\">!</span>instance <span class=\"token operator\">||</span> <span class=\"token operator\">!</span>instance<span class=\"token operator\">-></span><span class=\"token function\">prepare</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">{</span><span class=\"token number\">48000</span><span class=\"token punctuation\">,</span> <span class=\"token number\">4</span><span class=\"token punctuation\">,</span> <span class=\"token number\">1</span><span class=\"token punctuation\">}</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">)</span> <span class=\"token keyword\">return</span> <span class=\"token boolean\">false</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-3-L8\" data-line=\"8\"> </span><span class=\"code-line\" id=\"code-3-L9\" data-line=\"9\">    <span class=\"token keyword\">const</span> <span class=\"token keyword\">float</span><span class=\"token operator\">*</span> in<span class=\"token punctuation\">[</span><span class=\"token punctuation\">]</span> <span class=\"token operator\">=</span> <span class=\"token punctuation\">{</span>samples<span class=\"token punctuation\">}</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-3-L10\" data-line=\"10\">    <span class=\"token keyword\">float</span><span class=\"token operator\">*</span> out<span class=\"token punctuation\">[</span><span class=\"token punctuation\">]</span> <span class=\"token operator\">=</span> <span class=\"token punctuation\">{</span>samples<span class=\"token punctuation\">}</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-3-L11\" data-line=\"11\">    <span class=\"token keyword\">const</span> cyal<span class=\"token double-colon punctuation\">::</span>ParameterEvent events<span class=\"token punctuation\">[</span><span class=\"token punctuation\">]</span> <span class=\"token operator\">=</span> <span class=\"token punctuation\">{</span><span class=\"token punctuation\">{</span><span class=\"token number\">2</span><span class=\"token punctuation\">,</span> <span class=\"token number\">0</span><span class=\"token punctuation\">,</span> <span class=\"token number\">1.0</span><span class=\"token punctuation\">}</span><span class=\"token punctuation\">}</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-3-L12\" data-line=\"12\">    <span class=\"token keyword\">return</span> instance<span class=\"token operator\">-></span><span class=\"token function\">process</span><span class=\"token punctuation\">(</span>in<span class=\"token punctuation\">,</span> out<span class=\"token punctuation\">,</span> <span class=\"token number\">4</span><span class=\"token punctuation\">,</span> events<span class=\"token punctuation\">)</span><span class=\"token punctuation\">.</span>status <span class=\"token operator\">==</span> cyal<span class=\"token double-colon punctuation\">::</span>ProcessStatus<span class=\"token double-colon punctuation\">::</span>ok<span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-3-L13\" data-line=\"13\"><span class=\"token punctuation\">}</span></span></code></pre></div><p><code>compile</code> returns a program and diagnostics. If the program is null, show each diagnostic with <code>cyal::format</code>. The name passed to <code>create</code> must be a public entry. <code>prepare</code> sets the sample rate, maximum frames per block and event capacity per list. The event sets parameter 0 to unity at frame 2.</p>\n<h2 id=\"threads\">Separate setup and audio<a class=\"heading-anchor\" href=\"#/en/host/threads\" aria-label=\"Link to Separate setup and audio\">#</a></h2><p>For a running audio host, compile, create and prepare <strong>once outside the audio callback</strong>. Reuse the instance for successive blocks. Allocate one pointer per channel in port order. Process an instance on one thread at a time. Check <code>ProcessResult::status</code>, non-finite flags and the output action capacity. Sort events within each list. An offset equal to the block length belongs to the next block at offset zero.</p>\n<p>Use <code>Library::finder()</code> to resolve imports. Use <a href=\"#/en/live/publish\">Player</a> when edits must take effect during playback or <a href=\"#/en/modules/load\">load a native module</a> to skip compilation in the host.</p>\n",
+      "text": "Link your host # After the Windows build , install to a local prefix. powershell Copy cmake --install build/windows-x64 --config Release --prefix \"$PWD/out\" Pass that absolute out path as CMAKE_PREFIX_PATH when configuring your C++20 project. Add these lines after creating the host target. cmake Copy find_package ( CyAL 0.8 CONFIG REQUIRED ) target_link_libraries ( host PRIVATE CyAL::CyAL ) Process a mono block # The complete example in tests/consumer/main.cpp defines a mono Gain with one parameter at index 0. This helper accepts that source and a four-sample array. Pass four ones to get 0.5, 0.5, 1, 1 . cpp Copy # include <cyal/CyAL.h> bool renderGain ( const cyal :: SourceFile & source , float ( & samples ) [ 4 ] ) { const auto result = cyal :: compile ( source ) ; if ( ! result . program ) return false ; auto instance = cyal :: Instance :: create ( result . program , \"Gain\" ) ; if ( ! instance || ! instance -> prepare ( { 48000 , 4 , 1 } ) ) return false ; const float * in [ ] = { samples } ; float * out [ ] = { samples } ; const cyal :: ParameterEvent events [ ] = { { 2 , 0 , 1.0 } } ; return instance -> process ( in , out , 4 , events ) . status == cyal :: ProcessStatus :: ok ; } compile returns a program and diagnostics. If the program is null, show each diagnostic with cyal::format . The name passed to create must be a public entry. prepare sets the sample rate, maximum frames per block and event capacity per list. The event sets parameter 0 to unity at frame 2. Separate setup and audio # For a running audio host, compile, create and prepare once outside the audio callback . Reuse the instance for successive blocks. Allocate one pointer per channel in port order. Process an instance on one thread at a time. Check ProcessResult::status , non-finite flags and the output action capacity. Sort events within each list. An offset equal to the block length belongs to the next block at offset zero. Use Library::finder() to resolve imports. Use Player when edits must take effect during playback or load a native module to skip compilation in the host. cmake --install build/windows-x64 --config Release --prefix \"$PWD/out\" find_package(CyAL 0.8 CONFIG REQUIRED) target_link_libraries(host PRIVATE CyAL::CyAL) #include <cyal/CyAL.h> bool renderGain(const cyal::SourceFile& source, float (&samples)[4]) { const auto result = cyal::compile(source); if (!result.program) return false; auto instance = cyal::Instance::create(result.program, \"Gain\"); if (!instance || !instance->prepare({48000, 4, 1})) return false; const float* in[] = {samples}; float* out[] = {samples}; const cyal::ParameterEvent events[] = {{2, 0, 1.0}}; return instance->process(in, out, 4, events).status == cyal::ProcessStatus::ok; }",
+      "headings": [
+        {
+          "id": "install",
+          "text": "Link your host",
+          "level": 2
+        },
+        {
+          "id": "block",
+          "text": "Process a mono block",
+          "level": 2
+        },
+        {
+          "id": "threads",
+          "text": "Separate setup and audio",
+          "level": 2
+        }
+      ],
+      "anchors": [
+        "L1",
+        "code-2-L1",
+        "code-2-L2",
+        "code-3-L1",
+        "code-3-L2",
+        "code-3-L3",
+        "code-3-L4",
+        "code-3-L5",
+        "code-3-L6",
+        "code-3-L7",
+        "code-3-L8",
+        "code-3-L9",
+        "code-3-L10",
+        "code-3-L11",
+        "code-3-L12",
+        "code-3-L13"
+      ],
+      "searchSections": [
+        {
+          "anchor": "install",
+          "start": 17,
+          "end": 393
+        },
+        {
+          "anchor": "block",
+          "start": 417,
+          "end": 1493
+        },
+        {
+          "anchor": "threads",
+          "start": 1521,
+          "end": 2084
+        }
+      ],
+      "languages": [
+        "powershell",
+        "cmake",
+        "cpp"
+      ],
+      "code": "cmake --install build/windows-x64 --config Release --prefix \"$PWD/out\"\nfind_package(CyAL 0.8 CONFIG REQUIRED)\ntarget_link_libraries(host PRIVATE CyAL::CyAL)\n#include <cyal/CyAL.h>\n\nbool renderGain(const cyal::SourceFile& source, float (&samples)[4]) {\n    const auto result = cyal::compile(source);\n    if (!result.program) return false;\n    auto instance = cyal::Instance::create(result.program, \"Gain\");\n    if (!instance || !instance->prepare({48000, 4, 1})) return false;\n\n    const float* in[] = {samples};\n    float* out[] = {samples};\n    const cyal::ParameterEvent events[] = {{2, 0, 1.0}};\n    return instance->process(in, out, 4, events).status == cyal::ProcessStatus::ok;\n}",
+      "assets": [],
+      "links": [
+        "#/en/setup/native",
+        "#/en/live/publish",
+        "#/en/modules/load"
+      ],
+      "kind": "guide"
+    },
+    {
+      "id": "language",
+      "title": "Write an effect",
+      "description": "Define a public entry, process a stereo frame and keep state between calls.",
+      "section": "Writing programs",
+      "order": 4,
+      "previous": "trim",
+      "next": "graph",
+      "revision": "1",
+      "locale": "en",
+      "html": "<h2 id=\"sample\">Make a small processor<a class=\"heading-anchor\" href=\"#/en/language/sample\" aria-label=\"Link to Make a small processor\">#</a></h2><p>Save this as <code>build/Half.cyal</code> in UTF-8. Use the <a href=\"#/en/trim/inspect\">PowerShell variable from the first exercise</a>.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>text</span><button type=\"button\" data-copy-code>Copy</button></div><pre><code class=\"language-text\"><span class=\"code-line\" id=\"L1\" data-line=\"1\">module demo.half;</span><span class=\"code-line\" id=\"L2\" data-line=\"2\"> </span><span class=\"code-line\" id=\"L3\" data-line=\"3\">pub effect Half {</span><span class=\"code-line\" id=\"L4\" data-line=\"4\">    in audio&lt;2> x;</span><span class=\"code-line\" id=\"L5\" data-line=\"5\">    out audio&lt;2> y;</span><span class=\"code-line\" id=\"L6\" data-line=\"6\">    param float gain = 0.5 range(0.0, 2.0) id(\"gain\");</span><span class=\"code-line\" id=\"L7\" data-line=\"7\">    sample { y = x * gain; }</span><span class=\"code-line\" id=\"L8\" data-line=\"8\">}</span></code></pre></div><div class=\"code-block\"><div class=\"code-toolbar\"><span>powershell</span><button type=\"button\" data-copy-code>Copy</button></div><pre><code class=\"language-powershell\"><span class=\"code-line\" id=\"code-2-L1\" data-line=\"1\">&amp; $cyalc check build/Half.cyal</span><span class=\"code-line\" id=\"code-2-L2\" data-line=\"2\">&amp; $cyalc render build/Half.cyal --entry Half --frames 2 --input &quot;0.8,0.2&quot;</span></code></pre></div><p>You should see <code>0.4 0.1</code> on both rows. A module names a set of declarations. The <code>pub</code> keyword makes <code>Half</code> available as an entry point. The <code>sample</code> block runs once per frame. Multiplying <code>audio&lt;2&gt;</code> by a scalar applies the gain to both channels.</p>\n<h2 id=\"state\">Carry a value across frames<a class=\"heading-anchor\" href=\"#/en/language/state\" aria-label=\"Link to Carry a value across frames\">#</a></h2><p>To delay the result by one frame, replace the <code>sample</code> line with this declaration and block.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>text</span><button type=\"button\" data-copy-code>Copy</button></div><pre><code class=\"language-text\"><span class=\"code-line\" id=\"code-3-L1\" data-line=\"1\">state audio&lt;2> previous = 0.0;</span><span class=\"code-line\" id=\"code-3-L2\" data-line=\"2\">sample {</span><span class=\"code-line\" id=\"code-3-L3\" data-line=\"3\">    y = previous;</span><span class=\"code-line\" id=\"code-3-L4\" data-line=\"4\">    previous = x * gain;</span><span class=\"code-line\" id=\"code-3-L5\" data-line=\"5\">}</span></code></pre></div><p>Run the same render again. Frame 0 is silent. Frame 1 contains the scaled input from frame 0. Each instance has its own <code>state</code>. For a longer history, follow <code>examples/Echo.cyal</code> and size a <code>delay</code> from <code>sampleRate</code>. Write to it exactly once per frame on every execution path.</p>\n<h2 id=\"imports\">Reuse a module<a class=\"heading-anchor\" href=\"#/en/language/imports\" aria-label=\"Link to Reuse a module\">#</a></h2><p><code>examples/Chorus.cyal</code> imports <code>swing</code> and <code>turned</code> from <code>studio.tools</code>, declared in <code>examples/Studio.cyal</code>. Run <code>&amp; $cyalc check examples/Chorus.cyal</code>. The compiler scans nearby <code>.cyal</code> files by module name. Add <code>--library</code> once per additional directory. Keep dependencies acyclic and mark reusable declarations <code>pub</code>.</p>\n",
+      "text": "Make a small processor # Save this as build/Half.cyal in UTF-8. Use the PowerShell variable from the first exercise . text Copy module demo.half; pub effect Half { in audio<2> x; out audio<2> y; param float gain = 0.5 range(0.0, 2.0) id(\"gain\"); sample { y = x * gain; } } powershell Copy & $cyalc check build/Half.cyal & $cyalc render build/Half.cyal --entry Half --frames 2 --input \"0.8,0.2\" You should see 0.4 0.1 on both rows. A module names a set of declarations. The pub keyword makes Half available as an entry point. The sample block runs once per frame. Multiplying audio<2> by a scalar applies the gain to both channels. Carry a value across frames # To delay the result by one frame, replace the sample line with this declaration and block. text Copy state audio<2> previous = 0.0; sample { y = previous; previous = x * gain; } Run the same render again. Frame 0 is silent. Frame 1 contains the scaled input from frame 0. Each instance has its own state . For a longer history, follow examples/Echo.cyal and size a delay from sampleRate . Write to it exactly once per frame on every execution path. Reuse a module # examples/Chorus.cyal imports swing and turned from studio.tools , declared in examples/Studio.cyal . Run & $cyalc check examples/Chorus.cyal . The compiler scans nearby .cyal files by module name. Add --library once per additional directory. Keep dependencies acyclic and mark reusable declarations pub . module demo.half; pub effect Half { in audio<2> x; out audio<2> y; param float gain = 0.5 range(0.0, 2.0) id(\"gain\"); sample { y = x * gain; } } & $cyalc check build/Half.cyal & $cyalc render build/Half.cyal --entry Half --frames 2 --input \"0.8,0.2\" state audio<2> previous = 0.0; sample { y = previous; previous = x * gain; }",
+      "headings": [
+        {
+          "id": "sample",
+          "text": "Make a small processor",
+          "level": 2
+        },
+        {
+          "id": "state",
+          "text": "Carry a value across frames",
+          "level": 2
+        },
+        {
+          "id": "imports",
+          "text": "Reuse a module",
+          "level": 2
+        }
+      ],
+      "anchors": [
+        "L1",
+        "L2",
+        "L3",
+        "L4",
+        "L5",
+        "L6",
+        "L7",
+        "L8",
+        "code-2-L1",
+        "code-2-L2",
+        "code-3-L1",
+        "code-3-L2",
+        "code-3-L3",
+        "code-3-L4",
+        "code-3-L5"
+      ],
+      "searchSections": [
+        {
+          "anchor": "sample",
+          "start": 25,
+          "end": 630
+        },
+        {
+          "anchor": "state",
+          "start": 661,
+          "end": 1109
+        },
+        {
+          "anchor": "imports",
+          "start": 1127,
+          "end": 1431
+        }
+      ],
+      "languages": [
+        "text",
+        "powershell"
+      ],
+      "code": "module demo.half;\n\npub effect Half {\n    in audio<2> x;\n    out audio<2> y;\n    param float gain = 0.5 range(0.0, 2.0) id(\"gain\");\n    sample { y = x * gain; }\n}\n& $cyalc check build/Half.cyal\n& $cyalc render build/Half.cyal --entry Half --frames 2 --input \"0.8,0.2\"\nstate audio<2> previous = 0.0;\nsample {\n    y = previous;\n    previous = x * gain;\n}",
+      "assets": [],
+      "links": [
+        "#/en/trim/inspect"
+      ],
+      "kind": "guide"
+    },
+    {
+      "id": "live",
+      "title": "Edit during playback",
+      "description": "Keep the last valid program running while a background process builds a replacement.",
+      "section": "Host integration",
+      "order": 10,
+      "parent": "host",
+      "previous": "host",
+      "next": "modules",
+      "revision": "1",
+      "locale": "en",
+      "html": "<h2 id=\"demo\">Watch a live edit<a class=\"heading-anchor\" href=\"#/en/live/demo\" aria-label=\"Link to Watch a live edit\">#</a></h2><p>With the full Windows build and tests enabled, run the simulated host.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>powershell</span><button type=\"button\" data-copy-code>Copy</button></div><pre><code class=\"language-powershell\"><span class=\"code-line\" id=\"L1\" data-line=\"1\">./build/windows-x64/tests/Release/CyALLiveEdit.exe ./build/windows-x64/Release/cyalc.exe ./build/live-cache</span></code></pre></div><p>It sets a gain of 0.25, enters an incomplete expression, corrects the value to 0.75 and returns to 0.25. While the text is invalid, the previous gain stays audible in the simulated stream. Run it again to see the module cache in use.</p>\n<h2 id=\"publish\">Publish a revision<a class=\"heading-anchor\" href=\"#/en/live/publish\" aria-label=\"Link to Publish a revision\">#</a></h2><ol>\n<li>On the control thread, edit a <code>Document</code>. Read diagnostics and publish only when <code>isValid()</code> is true and the program has changed. A comment or card move can reuse the same program.</li>\n<li>Call <code>Player::publish</code> with the program and revision. If accepted, submit the same pair and a document ID to <code>Builder::request</code>. Playback can already use the evaluator.</li>\n<li>Poll <code>Builder::next</code> on the control thread. Publish the returned executable with its original revision. Keep playing the evaluator if compilation fails.</li>\n<li>Call <code>collect()</code> periodically on the control thread. The audio thread calls <code>process</code> on preallocated blocks. Stop audio before destroying the player.</li>\n</ol>\n<h2 id=\"state\">Control the transition<a class=\"heading-anchor\" href=\"#/en/live/state\" aria-label=\"Link to Control the transition\">#</a></h2><p>Changing engines for the same program preserves the signal. A different program inherits compatible state by path and format and crossfades for 20 ms by default. Long delays may take several blocks to fill first. A changed audio port layout requires a new player and new connections. Check the returned <code>PublishStatus</code> before proceeding.</p>\n<p>Use <code>Start::nextMark</code> with a marked frame for a beat-aligned transition. <code>goBack()</code> returns to the previous program or cancels an unstarted revision. The cache contains executable code. Choose a directory controlled by the host user.</p>\n",
+      "text": "Watch a live edit # With the full Windows build and tests enabled, run the simulated host. powershell Copy ./build/windows-x64/tests/Release/CyALLiveEdit.exe ./build/windows-x64/Release/cyalc.exe ./build/live-cache It sets a gain of 0.25, enters an incomplete expression, corrects the value to 0.75 and returns to 0.25. While the text is invalid, the previous gain stays audible in the simulated stream. Run it again to see the module cache in use. Publish a revision # On the control thread, edit a Document . Read diagnostics and publish only when isValid() is true and the program has changed. A comment or card move can reuse the same program. Call Player::publish with the program and revision. If accepted, submit the same pair and a document ID to Builder::request . Playback can already use the evaluator. Poll Builder::next on the control thread. Publish the returned executable with its original revision. Keep playing the evaluator if compilation fails. Call collect() periodically on the control thread. The audio thread calls process on preallocated blocks. Stop audio before destroying the player. Control the transition # Changing engines for the same program preserves the signal. A different program inherits compatible state by path and format and crossfades for 20 ms by default. Long delays may take several blocks to fill first. A changed audio port layout requires a new player and new connections. Check the returned PublishStatus before proceeding. Use Start::nextMark with a marked frame for a beat-aligned transition. goBack() returns to the previous program or cancels an unstarted revision. The cache contains executable code. Choose a directory controlled by the host user. ./build/windows-x64/tests/Release/CyALLiveEdit.exe ./build/windows-x64/Release/cyalc.exe ./build/live-cache",
+      "headings": [
+        {
+          "id": "demo",
+          "text": "Watch a live edit",
+          "level": 2
+        },
+        {
+          "id": "publish",
+          "text": "Publish a revision",
+          "level": 2
+        },
+        {
+          "id": "state",
+          "text": "Control the transition",
+          "level": 2
+        }
+      ],
+      "anchors": [
+        "L1"
+      ],
+      "searchSections": [
+        {
+          "anchor": "demo",
+          "start": 20,
+          "end": 448
+        },
+        {
+          "anchor": "publish",
+          "start": 470,
+          "end": 1111
+        },
+        {
+          "anchor": "state",
+          "start": 1137,
+          "end": 1702
+        }
+      ],
+      "languages": [
+        "powershell"
+      ],
+      "code": "./build/windows-x64/tests/Release/CyALLiveEdit.exe ./build/windows-x64/Release/cyalc.exe ./build/live-cache",
+      "assets": [],
+      "links": [],
+      "kind": "guide"
+    },
+    {
+      "id": "modules",
+      "title": "Native modules and C ABI",
+      "description": "Build a Windows x64 DLL, inspect its manifest and identify the C entry point.",
+      "section": "Host integration",
+      "order": 11,
+      "parent": "host",
+      "previous": "live",
+      "next": "troubleshooting",
+      "revision": "1",
+      "locale": "en",
+      "html": "<h2 id=\"build\">Build a DLL<a class=\"heading-anchor\" href=\"#/en/modules/build\" aria-label=\"Link to Build a DLL\">#</a></h2><p>Use the full Windows build. In the <a href=\"#/en/trim/inspect\">PowerShell session</a>, compile a voice into the build directory.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>powershell</span><button type=\"button\" data-copy-code>Copy</button></div><pre><code class=\"language-powershell\"><span class=\"code-line\" id=\"L1\" data-line=\"1\">&amp; $cyalc build examples/ReferenceVoice.cyal --output build/ReferenceVoice.dll</span></code></pre></div><p><code>ReferenceVoice.dll</code> contains the executable and <code>ReferenceVoice.dll.json</code> describes the module, entries, ports, parameters, storage and compiler versions. Read the JSON to present a choice of entries before loading code. An output ending in <code>.obj</code> stops before linking.</p>\n<h2 id=\"load\">Load it in C++<a class=\"heading-anchor\" href=\"#/en/modules/load\" aria-label=\"Link to Load it in C++\">#</a></h2><p>Only load modules from a trusted source. The module runs with the host’s permissions. Call <code>cyal::loadModule(path, error)</code> from <code>&lt;cyal/Executable.h&gt;</code> outside the audio callback. A null result leaves a reason in <code>error</code>. Pass a successful result to <code>Instance::create</code> with an entry from the manifest, then <a href=\"#/en/host/block\">prepare and process</a>. Playback needs no LLVM installation.</p>\n<h2 id=\"abi\">Use the C contract<a class=\"heading-anchor\" href=\"#/en/modules/abi\" aria-label=\"Link to Use the C contract\">#</a></h2><p>Follow <code>tests/client/client.c</code> with <code>&lt;cyal/Module.h&gt;</code>. Resolve <code>cyal_module</code> as a <code>CyalModuleFunction</code>. Request <code>CYAL_MODULE_ABI</code> (5 in CyAL 0.8.0). Stop if it returns null. Check each description’s size before reading optional fields.</p>\n<ol>\n<li>Select the entry. Allocate <code>memorySize</code> bytes aligned to <code>memoryAlignment</code> and initialize once.</li>\n<li>Prepare for the host’s sample rate and block bounds. Read latency, tail and required storage.</li>\n<li>Allocate storage aligned to <code>CYAL_STORAGE_ALIGNMENT</code>, start and process blocks. Prepare and start again if the rate changes.</li>\n<li>Keep the module loaded until all instances and their callbacks have finished.</li>\n</ol>\n",
+      "text": "Build a DLL # Use the full Windows build. In the PowerShell session , compile a voice into the build directory. powershell Copy & $cyalc build examples/ReferenceVoice.cyal --output build/ReferenceVoice.dll ReferenceVoice.dll contains the executable and ReferenceVoice.dll.json describes the module, entries, ports, parameters, storage and compiler versions. Read the JSON to present a choice of entries before loading code. An output ending in .obj stops before linking. Load it in C++ # Only load modules from a trusted source. The module runs with the host’s permissions. Call cyal::loadModule(path, error) from <cyal/Executable.h> outside the audio callback. A null result leaves a reason in error . Pass a successful result to Instance::create with an entry from the manifest, then prepare and process . Playback needs no LLVM installation. Use the C contract # Follow tests/client/client.c with <cyal/Module.h> . Resolve cyal_module as a CyalModuleFunction . Request CYAL_MODULE_ABI (5 in CyAL 0.8.0). Stop if it returns null. Check each description’s size before reading optional fields. Select the entry. Allocate memorySize bytes aligned to memoryAlignment and initialize once. Prepare for the host’s sample rate and block bounds. Read latency, tail and required storage. Allocate storage aligned to CYAL_STORAGE_ALIGNMENT , start and process blocks. Prepare and start again if the rate changes. Keep the module loaded until all instances and their callbacks have finished. & $cyalc build examples/ReferenceVoice.cyal --output build/ReferenceVoice.dll",
+      "headings": [
+        {
+          "id": "build",
+          "text": "Build a DLL",
+          "level": 2
+        },
+        {
+          "id": "load",
+          "text": "Load it in C++",
+          "level": 2
+        },
+        {
+          "id": "abi",
+          "text": "Use the C contract",
+          "level": 2
+        }
+      ],
+      "anchors": [
+        "L1"
+      ],
+      "searchSections": [
+        {
+          "anchor": "build",
+          "start": 14,
+          "end": 470
+        },
+        {
+          "anchor": "load",
+          "start": 488,
+          "end": 844
+        },
+        {
+          "anchor": "abi",
+          "start": 866,
+          "end": 1481
+        }
+      ],
+      "languages": [
+        "powershell"
+      ],
+      "code": "& $cyalc build examples/ReferenceVoice.cyal --output build/ReferenceVoice.dll",
+      "assets": [],
+      "links": [
+        "#/en/trim/inspect",
+        "#/en/host/block"
+      ],
+      "kind": "guide"
+    },
+    {
+      "id": "overview",
+      "title": "CyAL in practice",
+      "description": "Choose an example, run a processor or add the engine to an audio host.",
+      "section": "Getting started",
+      "order": 1,
+      "previous": "",
+      "next": "setup",
+      "revision": "1",
+      "locale": "en",
+      "html": "<p>CyAL describes how an audio processor transforms samples and responds to events. A host supplies blocks of audio, notes and controls. The <code>cyalc</code> tool lets you try the same program in a terminal and read each output frame as numbers.</p>\n<h2 id=\"start\">Start with a task<a class=\"heading-anchor\" href=\"#/en/overview/start\" aria-label=\"Link to Start with a task\">#</a></h2><table>\n<thead>\n<tr>\n<th>Goal</th>\n<th>Start here</th>\n<th>What to look for</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>Run your first effect</td>\n<td><a href=\"#/en/setup/native\">Build the tools</a> and <a href=\"#/en/trim/render\">render Trim</a></td>\n<td>The gain changes on frame 2</td>\n</tr>\n<tr>\n<td>Connect two effects</td>\n<td><a href=\"#/en/graph/insert\">Edit a graph</a></td>\n<td>Two half gains produce a quarter gain</td>\n</tr>\n<tr>\n<td>Vary a setting over time</td>\n<td><a href=\"#/en/automation/ramps\">Automate a compressor</a></td>\n<td>The control output follows the gain reduction</td>\n</tr>\n<tr>\n<td>Play an instrument</td>\n<td><a href=\"#/en/voices/sampler\">Load a sample bank</a></td>\n<td>Each note selects a zone by key and velocity</td>\n</tr>\n<tr>\n<td>Connect a keyboard</td>\n<td><a href=\"#/en/controllers/split\">Route events</a></td>\n<td>Middle C separates bass and lead</td>\n</tr>\n<tr>\n<td>Embed CyAL</td>\n<td><a href=\"#/en/host/block\">Process a block in C++</a></td>\n<td>A preallocated buffer receives the result</td>\n</tr>\n</tbody></table>\n<h2 id=\"engines\">Choose an engine<a class=\"heading-anchor\" href=\"#/en/overview/engines\" aria-label=\"Link to Choose an engine\">#</a></h2><p>The evaluator runs the checked program immediately. Use the JIT to run machine code in memory, or <a href=\"#/en/modules/build\">build a module</a> for a separate Windows x64 host. A <a href=\"#/en/live/publish\">live editor</a> can start on the evaluator while the compiler works in the background.</p>\n<p>The examples assume PowerShell at the repository root. The full build supports all paths in this guide. CyAL 0.8.0 provides a library and a console tool. The host supplies the graphical interface, device access and MIDI decoding.</p>\n",
+      "text": "CyAL describes how an audio processor transforms samples and responds to events. A host supplies blocks of audio, notes and controls. The cyalc tool lets you try the same program in a terminal and read each output frame as numbers. Start with a task # Goal Start here What to look for Run your first effect Build the tools and render Trim The gain changes on frame 2 Connect two effects Edit a graph Two half gains produce a quarter gain Vary a setting over time Automate a compressor The control output follows the gain reduction Play an instrument Load a sample bank Each note selects a zone by key and velocity Connect a keyboard Route events Middle C separates bass and lead Embed CyAL Process a block in C++ A preallocated buffer receives the result Choose an engine # The evaluator runs the checked program immediately. Use the JIT to run machine code in memory, or build a module for a separate Windows x64 host. A live editor can start on the evaluator while the compiler works in the background. The examples assume PowerShell at the repository root. The full build supports all paths in this guide. CyAL 0.8.0 provides a library and a console tool. The host supplies the graphical interface, device access and MIDI decoding.",
+      "headings": [
+        {
+          "id": "start",
+          "text": "Start with a task",
+          "level": 2
+        },
+        {
+          "id": "engines",
+          "text": "Choose an engine",
+          "level": 2
+        }
+      ],
+      "anchors": [],
+      "searchSections": [
+        {
+          "anchor": "start",
+          "start": 252,
+          "end": 754
+        },
+        {
+          "anchor": "engines",
+          "start": 774,
+          "end": 1234
+        }
+      ],
+      "languages": [],
+      "code": "",
+      "assets": [],
+      "links": [
+        "#/en/setup/native",
+        "#/en/trim/render",
+        "#/en/graph/insert",
+        "#/en/automation/ramps",
+        "#/en/voices/sampler",
+        "#/en/controllers/split",
+        "#/en/host/block",
+        "#/en/modules/build",
+        "#/en/live/publish"
+      ],
+      "kind": "guide"
+    },
+    {
+      "id": "setup",
+      "title": "Build the tools",
+      "description": "Prepare a Windows x64 build and choose between native code and the standalone evaluator.",
+      "section": "Getting started",
+      "order": 2,
+      "parent": "overview",
+      "previous": "overview",
+      "next": "trim",
+      "revision": "2",
+      "locale": "en",
+      "html": "<p>If you only have CyAL, start with the <a href=\"#/en/setup/evaluator\">standalone evaluator</a>. Check the version in the CyDSP CMakeLists.txt before choosing the full build. Version 0.4.7 is too old.</p>\n<h2 id=\"native\">Full Windows x64 build<a class=\"heading-anchor\" href=\"#/en/setup/native\" aria-label=\"Link to Full Windows x64 build\">#</a></h2><p>Use Developer PowerShell for Visual Studio 2022 with the C++ desktop tools, a Windows SDK and CMake 3.24 or later. Put CyDSP 0.7.0 or newer next to CyAL. Install LLVM 18.1.8 with <code>clang++.exe</code>, <code>llvm-objcopy.exe</code>, <code>LLVM-C.dll</code> and <code>lld-link.exe</code> in its <code>bin</code> folder.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>powershell</span><button type=\"button\" data-copy-code>Copy</button></div><pre><code class=\"language-powershell\"><span class=\"code-line\" id=\"L1\" data-line=\"1\">cmake --preset windows-x64</span><span class=\"code-line\" id=\"L2\" data-line=\"2\">cmake --build --preset windows-x64</span><span class=\"code-line\" id=\"L3\" data-line=\"3\">ctest --preset windows-x64</span><span class=\"code-line\" id=\"L4\" data-line=\"4\">./build/windows-x64/Release/cyalc.exe --version</span></code></pre></div><p>The last line should print <code>cyalc 0.8.0</code>. CMake looks for LLVM under <code>Program Files/LLVM-18</code> and <code>Program Files/LLVM</code>. For other locations, add <code>-DCYAL_LLVM_ROOT=&quot;path/to/LLVM&quot;</code> and <code>-DCYAL_CYDSP_SOURCE=&quot;path/to/CyDSP&quot;</code> to the configure command. Use the installation root for LLVM and the source root for CyDSP.</p>\n<h2 id=\"evaluator\">Evaluator only<a class=\"heading-anchor\" href=\"#/en/setup/evaluator\" aria-label=\"Link to Evaluator only\">#</a></h2><p>For a smaller build, use a separate directory. This configuration needs a C++20 compiler and CMake. It handles <code>Trim</code>, <code>cy.math</code> and imports of other CyAL files. Examples that import <code>cy.dsp</code> need the full build, as do the JIT and module compiler.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>powershell</span><button type=\"button\" data-copy-code>Copy</button></div><pre><code class=\"language-powershell\"><span class=\"code-line\" id=\"code-2-L1\" data-line=\"1\">cmake -S . -B build/evaluator -G &quot;Visual Studio 17 2022&quot; -A x64 -DCYAL_NATIVE=OFF</span><span class=\"code-line\" id=\"code-2-L2\" data-line=\"2\">cmake --build build/evaluator --config Release</span><span class=\"code-line\" id=\"code-2-L3\" data-line=\"3\">ctest --test-dir build/evaluator -C Release --output-on-failure</span></code></pre></div><p>In the <a href=\"#/en/trim/inspect\">first exercise</a>, change <code>windows-x64</code> to <code>evaluator</code> in the path to <code>cyalc.exe</code>.</p>\n",
+      "text": "If you only have CyAL, start with the standalone evaluator . Check the version in the CyDSP CMakeLists.txt before choosing the full build. Version 0.4.7 is too old. Full Windows x64 build # Use Developer PowerShell for Visual Studio 2022 with the C++ desktop tools, a Windows SDK and CMake 3.24 or later. Put CyDSP 0.7.0 or newer next to CyAL. Install LLVM 18.1.8 with clang++.exe , llvm-objcopy.exe , LLVM-C.dll and lld-link.exe in its bin folder. powershell Copy cmake --preset windows-x64 cmake --build --preset windows-x64 ctest --preset windows-x64 ./build/windows-x64/Release/cyalc.exe --version The last line should print cyalc 0.8.0 . CMake looks for LLVM under Program Files/LLVM-18 and Program Files/LLVM . For other locations, add -DCYAL_LLVM_ROOT=\"path/to/LLVM\" and -DCYAL_CYDSP_SOURCE=\"path/to/CyDSP\" to the configure command. Use the installation root for LLVM and the source root for CyDSP. Evaluator only # For a smaller build, use a separate directory. This configuration needs a C++20 compiler and CMake. It handles Trim , cy.math and imports of other CyAL files. Examples that import cy.dsp need the full build, as do the JIT and module compiler. powershell Copy cmake -S . -B build/evaluator -G \"Visual Studio 17 2022\" -A x64 -DCYAL_NATIVE=OFF cmake --build build/evaluator --config Release ctest --test-dir build/evaluator -C Release --output-on-failure In the first exercise , change windows-x64 to evaluator in the path to cyalc.exe . cmake --preset windows-x64 cmake --build --preset windows-x64 ctest --preset windows-x64 ./build/windows-x64/Release/cyalc.exe --version cmake -S . -B build/evaluator -G \"Visual Studio 17 2022\" -A x64 -DCYAL_NATIVE=OFF cmake --build build/evaluator --config Release ctest --test-dir build/evaluator -C Release --output-on-failure",
+      "headings": [
+        {
+          "id": "native",
+          "text": "Full Windows x64 build",
+          "level": 2
+        },
+        {
+          "id": "evaluator",
+          "text": "Evaluator only",
+          "level": 2
+        }
+      ],
+      "anchors": [
+        "L1",
+        "L2",
+        "L3",
+        "L4",
+        "code-2-L1",
+        "code-2-L2",
+        "code-2-L3"
+      ],
+      "searchSections": [
+        {
+          "anchor": "native",
+          "start": 190,
+          "end": 905
+        },
+        {
+          "anchor": "evaluator",
+          "start": 923,
+          "end": 1457
+        }
+      ],
+      "languages": [
+        "powershell"
+      ],
+      "code": "cmake --preset windows-x64\ncmake --build --preset windows-x64\nctest --preset windows-x64\n./build/windows-x64/Release/cyalc.exe --version\ncmake -S . -B build/evaluator -G \"Visual Studio 17 2022\" -A x64 -DCYAL_NATIVE=OFF\ncmake --build build/evaluator --config Release\nctest --test-dir build/evaluator -C Release --output-on-failure",
+      "assets": [],
+      "links": [
+        "#/en/setup/evaluator",
+        "#/en/trim/inspect"
+      ],
+      "kind": "guide"
+    },
+    {
+      "id": "trim",
+      "title": "Render a stereo gain",
+      "description": "Inspect Trim, set a parameter on a specific frame and read the samples.",
+      "section": "Getting started",
+      "order": 3,
+      "parent": "overview",
+      "previous": "setup",
+      "next": "language",
+      "revision": "1",
+      "locale": "en",
+      "html": "<h2 id=\"inspect\">Find the entry and parameter<a class=\"heading-anchor\" href=\"#/en/trim/inspect\" aria-label=\"Link to Find the entry and parameter\">#</a></h2><p>Run these commands from the repository root after <a href=\"#/en/setup/native\">building CyAL</a>. Keep this PowerShell session for the remaining exercises. The variable <code>$cyalc</code> holds the executable path.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>powershell</span><button type=\"button\" data-copy-code>Copy</button></div><pre><code class=\"language-powershell\"><span class=\"code-line\" id=\"L1\" data-line=\"1\">$cyalc = &quot;./build/windows-x64/Release/cyalc.exe&quot;</span><span class=\"code-line\" id=\"L2\" data-line=\"2\">&amp; $cyalc check examples/Trim.cyal</span><span class=\"code-line\" id=\"L3\" data-line=\"3\">&amp; $cyalc inspect examples/Trim.cyal --format json</span></code></pre></div><p><code>check</code> reports source errors. In the JSON from <code>inspect</code>, locate the public entry <code>Trim</code>. It connects a stereo input to a <code>Level</code> node and exposes the node’s gain as <code>amount</code>. The ID is what the host sends, even if a display name changes.</p>\n<h2 id=\"render\">Read four frames<a class=\"heading-anchor\" href=\"#/en/trim/render\" aria-label=\"Link to Read four frames\">#</a></h2><p>Feed constant values of 1 on the left and −0.5 on the right. Ask for unity gain on frame 2.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>powershell</span><button type=\"button\" data-copy-code>Copy</button></div><pre><code class=\"language-powershell\"><span class=\"code-line\" id=\"code-2-L1\" data-line=\"1\">&amp; $cyalc render examples/Trim.cyal --entry Trim --frames 4 --input &quot;1,-0.5&quot; --event 2:amount=1</span></code></pre></div><div class=\"code-block\"><div class=\"code-toolbar\"><span>text</span><button type=\"button\" data-copy-code>Copy</button></div><pre><code class=\"language-text\"><span class=\"code-line\" id=\"code-3-L1\" data-line=\"1\">0: 0.5 -0.25</span><span class=\"code-line\" id=\"code-3-L2\" data-line=\"2\">1: 0.5 -0.25</span><span class=\"code-line\" id=\"code-3-L3\" data-line=\"3\">2: 1 -0.5</span><span class=\"code-line\" id=\"code-3-L4\" data-line=\"4\">3: 1 -0.5</span></code></pre></div><p>Each row starts with a frame index, followed by the two output samples. Counting begins at zero. The initial setting halves both channels for exactly two frames. The event applies before the third frame is calculated.</p>\n<h2 id=\"repeat\">Change the experiment<a class=\"heading-anchor\" href=\"#/en/trim/repeat\" aria-label=\"Link to Change the experiment\">#</a></h2><p>Replace <code>2:amount=1</code> with <code>2:amount=0</code>. Both output channels now go silent at frame 2. Add <code>--block 2</code> to put the same event at the start of the next block. The numbers should stay the same. With the full build, add <code>--engine jit</code> to compare the native result.</p>\n<p>Next, <a href=\"#/en/graph/path\">follow the signal through the graph</a>.</p>\n",
+      "text": "Find the entry and parameter # Run these commands from the repository root after building CyAL . Keep this PowerShell session for the remaining exercises. The variable $cyalc holds the executable path. powershell Copy $cyalc = \"./build/windows-x64/Release/cyalc.exe\" & $cyalc check examples/Trim.cyal & $cyalc inspect examples/Trim.cyal --format json check reports source errors. In the JSON from inspect , locate the public entry Trim . It connects a stereo input to a Level node and exposes the node’s gain as amount . The ID is what the host sends, even if a display name changes. Read four frames # Feed constant values of 1 on the left and −0.5 on the right. Ask for unity gain on frame 2. powershell Copy & $cyalc render examples/Trim.cyal --entry Trim --frames 4 --input \"1,-0.5\" --event 2:amount=1 text Copy 0: 0.5 -0.25 1: 0.5 -0.25 2: 1 -0.5 3: 1 -0.5 Each row starts with a frame index, followed by the two output samples. Counting begins at zero. The initial setting halves both channels for exactly two frames. The event applies before the third frame is calculated. Change the experiment # Replace 2:amount=1 with 2:amount=0 . Both output channels now go silent at frame 2. Add --block 2 to put the same event at the start of the next block. The numbers should stay the same. With the full build, add --engine jit to compare the native result. Next, follow the signal through the graph . $cyalc = \"./build/windows-x64/Release/cyalc.exe\" & $cyalc check examples/Trim.cyal & $cyalc inspect examples/Trim.cyal --format json & $cyalc render examples/Trim.cyal --entry Trim --frames 4 --input \"1,-0.5\" --event 2:amount=1 0: 0.5 -0.25 1: 0.5 -0.25 2: 1 -0.5 3: 1 -0.5",
+      "headings": [
+        {
+          "id": "inspect",
+          "text": "Find the entry and parameter",
+          "level": 2
+        },
+        {
+          "id": "render",
+          "text": "Read four frames",
+          "level": 2
+        },
+        {
+          "id": "repeat",
+          "text": "Change the experiment",
+          "level": 2
+        }
+      ],
+      "anchors": [
+        "L1",
+        "L2",
+        "L3",
+        "code-2-L1",
+        "code-3-L1",
+        "code-3-L2",
+        "code-3-L3",
+        "code-3-L4"
+      ],
+      "searchSections": [
+        {
+          "anchor": "inspect",
+          "start": 31,
+          "end": 583
+        },
+        {
+          "anchor": "render",
+          "start": 603,
+          "end": 1079
+        },
+        {
+          "anchor": "repeat",
+          "start": 1104,
+          "end": 1401
+        }
+      ],
+      "languages": [
+        "powershell",
+        "text"
+      ],
+      "code": "$cyalc = \"./build/windows-x64/Release/cyalc.exe\"\n& $cyalc check examples/Trim.cyal\n& $cyalc inspect examples/Trim.cyal --format json\n& $cyalc render examples/Trim.cyal --entry Trim --frames 4 --input \"1,-0.5\" --event 2:amount=1\n0: 0.5 -0.25\n1: 0.5 -0.25\n2: 1 -0.5\n3: 1 -0.5",
+      "assets": [],
+      "links": [
+        "#/en/setup/native",
+        "#/en/graph/path"
+      ],
+      "kind": "guide"
+    },
+    {
+      "id": "troubleshooting",
+      "title": "Read diagnostics",
+      "description": "Locate a bad port, fix an import, or diagnose an empty output or refused block.",
+      "section": "Reference",
+      "order": 12,
+      "previous": "modules",
+      "next": "",
+      "revision": "1",
+      "locale": "en",
+      "html": "<h2 id=\"diagnostics\">Find the failing declaration<a class=\"heading-anchor\" href=\"#/en/troubleshooting/diagnostics\" aria-label=\"Link to Find the failing declaration\">#</a></h2><p>Run <code>&amp; $cyalc check examples/Trim.cyal --format json</code> with <a href=\"#/en/trim/inspect\">the CLI</a>, substituting your file. Exit code 0 means success, 1 means source errors, and 2 means a bad command or unreadable file. <code>describe</code> lists the words, functions, types and diagnostic codes for the current compiler.</p>\n<p>Read the file and location before editing. <code>line</code>, <code>column</code> and <code>length</code> count characters. <code>begin</code> and <code>end</code> are byte offsets from zero. Read the related notes, apply all parts of one proposed correction together, then check again.</p>\n<table>\n<thead>\n<tr>\n<th>Code</th>\n<th>Check</th>\n<th>Remedy</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>CY0305</td>\n<td>Unknown name or module</td>\n<td>Match the module declaration and add the <a href=\"#/en/language/imports\">library directory</a></td>\n</tr>\n<tr>\n<td>CY0402</td>\n<td>Channel count mismatch</td>\n<td>Match the ports or explicitly convert the signal</td>\n</tr>\n<tr>\n<td>CY0501</td>\n<td>Feedback without a delay</td>\n<td>Keep the feedback inside one processor with <a href=\"#/en/language/state\">state</a></td>\n</tr>\n<tr>\n<td>CY0502</td>\n<td>An input already has a cable</td>\n<td>Disconnect the old source before adding another</td>\n</tr>\n<tr>\n<td>CY0551</td>\n<td>Unused or unconnected endpoint</td>\n<td>Check the graph and resource IDs. This is a warning</td>\n</tr>\n</tbody></table>\n<h2 id=\"silence\">Check the signal<a class=\"heading-anchor\" href=\"#/en/troubleshooting/silence\" aria-label=\"Link to Check the signal\">#</a></h2><p>If an instrument gives silence, confirm that a note arrives, that <code>--entry</code> selects the right instrument and that the <a href=\"#/en/voices/sampler\">resource ID</a> matches. The CLI writes samples to the terminal. Route buffers through your host to listen on an audio device.</p>\n<p>If <code>process</code> refuses a block, inspect <code>status</code>. Compare the frame and event counts against <code>prepare</code>, count channels rather than ports and check for events at the block end. If JIT alone fails, confirm that the full build can find LLVM 18.1.8 and <code>LLVM-C.dll</code>.</p>\n",
+      "text": "Find the failing declaration # Run & $cyalc check examples/Trim.cyal --format json with the CLI , substituting your file. Exit code 0 means success, 1 means source errors, and 2 means a bad command or unreadable file. describe lists the words, functions, types and diagnostic codes for the current compiler. Read the file and location before editing. line , column and length count characters. begin and end are byte offsets from zero. Read the related notes, apply all parts of one proposed correction together, then check again. Code Check Remedy CY0305 Unknown name or module Match the module declaration and add the library directory CY0402 Channel count mismatch Match the ports or explicitly convert the signal CY0501 Feedback without a delay Keep the feedback inside one processor with state CY0502 An input already has a cable Disconnect the old source before adding another CY0551 Unused or unconnected endpoint Check the graph and resource IDs. This is a warning Check the signal # If an instrument gives silence, confirm that a note arrives, that --entry selects the right instrument and that the resource ID matches. The CLI writes samples to the terminal. Route buffers through your host to listen on an audio device. If process refuses a block, inspect status . Compare the frame and event counts against prepare , count channels rather than ports and check for events at the block end. If JIT alone fails, confirm that the full build can find LLVM 18.1.8 and LLVM-C.dll .",
+      "headings": [
+        {
+          "id": "diagnostics",
+          "text": "Find the failing declaration",
+          "level": 2
+        },
+        {
+          "id": "silence",
+          "text": "Check the signal",
+          "level": 2
+        }
+      ],
+      "anchors": [],
+      "searchSections": [
+        {
+          "anchor": "diagnostics",
+          "start": 31,
+          "end": 972
+        },
+        {
+          "anchor": "silence",
+          "start": 992,
+          "end": 1486
+        }
+      ],
+      "languages": [],
+      "code": "",
+      "assets": [],
+      "links": [
+        "#/en/trim/inspect",
+        "#/en/language/imports",
+        "#/en/language/state",
+        "#/en/voices/sampler"
+      ],
+      "kind": "guide"
+    },
+    {
+      "id": "voices",
+      "title": "Voices and samples",
+      "description": "Play overlapping notes, compare legato and polyphony, then supply an SFZ instrument.",
+      "section": "Writing programs",
+      "order": 7,
+      "parent": "language",
+      "previous": "automation",
+      "next": "controllers",
+      "revision": "1",
+      "locale": "en",
+      "html": "<h2 id=\"synth\">Start two notes<a class=\"heading-anchor\" href=\"#/en/voices/synth\" aria-label=\"Link to Start two notes\">#</a></h2><p>Run the <a href=\"#/en/setup/native\">full build</a> with the <a href=\"#/en/trim/inspect\">CLI variable</a>. Note 60 starts on frame 0, then note 67 joins it. The stop on frame 100 targets only the second note.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>powershell</span><button type=\"button\" data-copy-code>Copy</button></div><pre><code class=\"language-powershell\"><span class=\"code-line\" id=\"L1\" data-line=\"1\">&amp; $cyalc render examples/Synth.cyal --entry Synth --frames 128 --midi 0:noteOn=60,1 --midi 1:noteOn=67,1 --midi 100:noteStop=67</span></code></pre></div><p>In <code>examples/Synth.cyal</code> the <code>Synth</code> entry assigns up to 16 simultaneous voices to <code>Tone</code>. Try <code>--entry Lead</code> instead. With one voice in <code>legato</code> mode, an overlapping key glides to its pitch without restarting the envelope. Each voice can read its own <code>note.pitch</code>, <code>note.pressure</code> and <code>note.pan</code>.</p>\n<p>A release starts the end of a sound. Call <code>note.end()</code> when the voice is actually finished. The host receives <code>CYAL_NOTE_ENDED</code> when the last voice of that note ends. Assign distinct note IDs to target overlapping presses of the same key.</p>\n<h2 id=\"sampler\">Supply a sample bank<a class=\"heading-anchor\" href=\"#/en/voices/sampler\" aria-label=\"Link to Supply a sample bank\">#</a></h2><p>Keep <code>Bell.sfz</code> and the five WAV files together. The example uses key and velocity zones. <code>sounds</code> is the published resource ID.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>powershell</span><button type=\"button\" data-copy-code>Copy</button></div><pre><code class=\"language-powershell\"><span class=\"code-line\" id=\"code-2-L1\" data-line=\"1\">&amp; $cyalc render examples/Sampler.cyal --frames 64 --midi 0:noteOn=64,0.9 --resource sounds=examples/sounds/Bell.sfz</span></code></pre></div><p>Change <code>64,0.9</code> to <code>48,0.3</code> to select a softer, lower zone. The CLI reports unsupported SFZ operations. It loads the files before processing. In a host, build an immutable <code>Resource::multisample</code> off the audio thread, then supply it with <code>give</code>. A held note can finish with the old content while a new note starts on the replacement.</p>\n<p>For the C API, keep the old storage until <code>takeBack</code> returns <code>CYAL_OK</code>. Retry <code>CYAL_NOT_YET</code> after another block. Reusing the memory earlier can interrupt an active voice.</p>\n",
+      "text": "Start two notes # Run the full build with the CLI variable . Note 60 starts on frame 0, then note 67 joins it. The stop on frame 100 targets only the second note. powershell Copy & $cyalc render examples/Synth.cyal --entry Synth --frames 128 --midi 0:noteOn=60,1 --midi 1:noteOn=67,1 --midi 100:noteStop=67 In examples/Synth.cyal the Synth entry assigns up to 16 simultaneous voices to Tone . Try --entry Lead instead. With one voice in legato mode, an overlapping key glides to its pitch without restarting the envelope. Each voice can read its own note.pitch , note.pressure and note.pan . A release starts the end of a sound. Call note.end() when the voice is actually finished. The host receives CYAL_NOTE_ENDED when the last voice of that note ends. Assign distinct note IDs to target overlapping presses of the same key. Supply a sample bank # Keep Bell.sfz and the five WAV files together. The example uses key and velocity zones. sounds is the published resource ID. powershell Copy & $cyalc render examples/Sampler.cyal --frames 64 --midi 0:noteOn=64,0.9 --resource sounds=examples/sounds/Bell.sfz Change 64,0.9 to 48,0.3 to select a softer, lower zone. The CLI reports unsupported SFZ operations. It loads the files before processing. In a host, build an immutable Resource::multisample off the audio thread, then supply it with give . A held note can finish with the old content while a new note starts on the replacement. For the C API, keep the old storage until takeBack returns CYAL_OK . Retry CYAL_NOT_YET after another block. Reusing the memory earlier can interrupt an active voice. & $cyalc render examples/Synth.cyal --entry Synth --frames 128 --midi 0:noteOn=60,1 --midi 1:noteOn=67,1 --midi 100:noteStop=67 & $cyalc render examples/Sampler.cyal --frames 64 --midi 0:noteOn=64,0.9 --resource sounds=examples/sounds/Bell.sfz",
+      "headings": [
+        {
+          "id": "synth",
+          "text": "Start two notes",
+          "level": 2
+        },
+        {
+          "id": "sampler",
+          "text": "Supply a sample bank",
+          "level": 2
+        }
+      ],
+      "anchors": [
+        "L1",
+        "code-2-L1"
+      ],
+      "searchSections": [
+        {
+          "anchor": "synth",
+          "start": 18,
+          "end": 826
+        },
+        {
+          "anchor": "sampler",
+          "start": 850,
+          "end": 1600
+        }
+      ],
+      "languages": [
+        "powershell"
+      ],
+      "code": "& $cyalc render examples/Synth.cyal --entry Synth --frames 128 --midi 0:noteOn=60,1 --midi 1:noteOn=67,1 --midi 100:noteStop=67\n& $cyalc render examples/Sampler.cyal --frames 64 --midi 0:noteOn=64,0.9 --resource sounds=examples/sounds/Bell.sfz",
+      "assets": [],
+      "links": [
+        "#/en/setup/native",
+        "#/en/trim/inspect"
+      ],
+      "kind": "guide"
+    },
+    {
+      "id": "automation",
+      "title": "Rampes et modulation",
+      "description": "Pilotez un compresseur depuis l’hôte et interprétez sa sortie de contrôle.",
+      "section": "Écriture de programmes",
+      "order": 6,
+      "parent": "language",
+      "previous": "graph",
+      "next": "voices",
+      "sourceRevision": "1",
+      "locale": "fr",
+      "html": "<h2 id=\"ramps\">Régler la base et la modulation<a class=\"heading-anchor\" href=\"#/fr/automation/ramps\" aria-label=\"Lien vers Régler la base et la modulation\">#</a></h2><p>Dans <a href=\"#/fr/trim/inspect\">l’outil en ligne de commande</a>, choisissez une attaque immédiate et faites varier le seuil sur quatre trames. À la trame 4, lancez une seconde rampe qui retranche 0,5 à la quantité de compression.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>powershell</span><button type=\"button\" data-copy-code>Copier</button></div><pre><code class=\"language-powershell\"><span class=\"code-line\" id=\"L1\" data-line=\"1\">&amp; $cyalc render examples/Compressor.cyal --frames 9 --unconnected side --event 0:attack=0.0 --event 0:threshold=0.5,4 --modulation 4:amount=-0.5,4</span></code></pre></div><table>\n<thead>\n<tr>\n<th>Trame</th>\n<th>Gauche</th>\n<th>Droite</th>\n<th>Réduction</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>0</td>\n<td>0,4375</td>\n<td>0,4375</td>\n<td>0,5625</td>\n</tr>\n<tr>\n<td>4</td>\n<td>0,625</td>\n<td>0,625</td>\n<td>0,375</td>\n</tr>\n<tr>\n<td>8</td>\n<td>0,875</td>\n<td>0,875</td>\n<td>0,125</td>\n</tr>\n</tbody></table>\n<p>Avec une entrée de 1 par défaut, chaque sortie audio additionnée à la réduction donne 1. La dernière colonne représente un signal de contrôle. Enregistrez la valeur de base dans un préréglage. La modulation s’y ajoute séparément et le résultat reste dans la plage déclarée.</p>\n<h2 id=\"side\">Choisir l’entrée du détecteur<a class=\"heading-anchor\" href=\"#/fr/automation/side\" aria-label=\"Lien vers Choisir l’entrée du détecteur\">#</a></h2><p>Avec <code>--unconnected side</code>, le compresseur écoute son entrée principale. Retirez cette option et passez <code>--input &quot;1,1,0,0&quot;</code>. La première paire transporte le son, la seconde alimente une entrée latérale branchée mais silencieuse. Le gain reste alors à 1. L’hôte distingue ces états grâce à <code>CYAL_UNCONNECTED</code> et <code>CYAL_SILENT</code>.</p>\n<h2 id=\"metadata\">Décrire les réglages<a class=\"heading-anchor\" href=\"#/fr/automation/metadata\" aria-label=\"Lien vers Décrire les réglages\">#</a></h2><p>Utilisez <code>unit</code>, <code>group</code>, <code>range</code> et <code>scale</code> pour décrire un réglage à l’hôte. Une plage logarithmique positive convient à une fréquence. <code>smooth</code> indique une durée en secondes. Un coefficient <code>derived</code> suit les variations de ses entrées, y compris pendant une rampe. Consultez <code>examples/StereoFilter.cyal</code> pour la mémoire du filtre propre à chaque canal.</p>\n",
+      "text": "Régler la base et la modulation # Dans l’outil en ligne de commande , choisissez une attaque immédiate et faites varier le seuil sur quatre trames. À la trame 4, lancez une seconde rampe qui retranche 0,5 à la quantité de compression. powershell Copier & $cyalc render examples/Compressor.cyal --frames 9 --unconnected side --event 0:attack=0.0 --event 0:threshold=0.5,4 --modulation 4:amount=-0.5,4 Trame Gauche Droite Réduction 0 0,4375 0,4375 0,5625 4 0,625 0,625 0,375 8 0,875 0,875 0,125 Avec une entrée de 1 par défaut, chaque sortie audio additionnée à la réduction donne 1. La dernière colonne représente un signal de contrôle. Enregistrez la valeur de base dans un préréglage. La modulation s’y ajoute séparément et le résultat reste dans la plage déclarée. Choisir l’entrée du détecteur # Avec --unconnected side , le compresseur écoute son entrée principale. Retirez cette option et passez --input \"1,1,0,0\" . La première paire transporte le son, la seconde alimente une entrée latérale branchée mais silencieuse. Le gain reste alors à 1. L’hôte distingue ces états grâce à CYAL_UNCONNECTED et CYAL_SILENT . Décrire les réglages # Utilisez unit , group , range et scale pour décrire un réglage à l’hôte. Une plage logarithmique positive convient à une fréquence. smooth indique une durée en secondes. Un coefficient derived suit les variations de ses entrées, y compris pendant une rampe. Consultez examples/StereoFilter.cyal pour la mémoire du filtre propre à chaque canal. & $cyalc render examples/Compressor.cyal --frames 9 --unconnected side --event 0:attack=0.0 --event 0:threshold=0.5,4 --modulation 4:amount=-0.5,4",
+      "headings": [
+        {
+          "id": "ramps",
+          "text": "Régler la base et la modulation",
+          "level": 2
+        },
+        {
+          "id": "side",
+          "text": "Choisir l’entrée du détecteur",
+          "level": 2
+        },
+        {
+          "id": "metadata",
+          "text": "Décrire les réglages",
+          "level": 2
+        }
+      ],
+      "anchors": [
+        "L1"
+      ],
+      "searchSections": [
+        {
+          "anchor": "ramps",
+          "start": 34,
+          "end": 766
+        },
+        {
+          "anchor": "side",
+          "start": 799,
+          "end": 1118
+        },
+        {
+          "anchor": "metadata",
+          "start": 1142,
+          "end": 1485
+        }
+      ],
+      "languages": [
+        "powershell"
+      ],
+      "code": "& $cyalc render examples/Compressor.cyal --frames 9 --unconnected side --event 0:attack=0.0 --event 0:threshold=0.5,4 --modulation 4:amount=-0.5,4",
+      "assets": [],
+      "links": [
+        "#/fr/trim/inspect"
+      ],
+      "kind": "guide",
+      "revision": "1bcf50f97af7"
+    },
+    {
+      "id": "controllers",
+      "title": "MIDI et transport",
+      "description": "Partagez un clavier, réglez le volume d’une piste et suivez une horloge simulée.",
+      "section": "Écriture de programmes",
+      "order": 8,
+      "parent": "language",
+      "previous": "voices",
+      "next": "host",
+      "sourceRevision": "1",
+      "locale": "fr",
+      "html": "<h2 id=\"split\">Partager le clavier<a class=\"heading-anchor\" href=\"#/fr/controllers/split\" aria-label=\"Lien vers Partager le clavier\">#</a></h2><p><code>StudioKeys</code> émet des demandes pour l’hôte. Lancez cette commande dans la <a href=\"#/fr/trim/inspect\">session d’exemple</a>. Les préfixes <code>keys/</code> et <code>surface/</code> désignent deux entrées MIDI distinctes.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>powershell</span><button type=\"button\" data-copy-code>Copier</button></div><pre><code class=\"language-powershell\"><span class=\"code-line\" id=\"L1\" data-line=\"1\">&amp; $cyalc render examples/StudioKeys.cyal --entry StudioKeys --frames 6 --midi 1:keys/noteOn=48,0.75 --midi 3:surface/control=21,0.25</span></code></pre></div><div class=\"code-block\"><div class=\"code-toolbar\"><span>text</span><button type=\"button\" data-copy-code>Copier</button></div><pre><code class=\"language-text\"><span class=\"code-line\" id=\"code-2-L1\" data-line=\"1\">1 bass.noteOn(60, 0.75, 1)</span><span class=\"code-line\" id=\"code-2-L2\" data-line=\"2\">3 track/selected/volume.set(0.25)</span><span class=\"code-line\" id=\"code-2-L3\" data-line=\"3\">3 surface.consume, event 1</span></code></pre></div><p>La coupure se trouve par défaut à la touche 60. La basse reçoit la touche 48 transposée de 12 demi-tons vers le haut. Le contrôleur 21 demande une variation de volume et consomme l’événement d’origine. Essayez une touche au-dessus de 60 pour observer une action de la partie aiguë.</p>\n<h2 id=\"release\">Relâcher la bonne note<a class=\"heading-anchor\" href=\"#/fr/controllers/release\" aria-label=\"Lien vers Relâcher la bonne note\">#</a></h2><p>Dans l’hôte, utilisez <code>NoteRouter</code> pour mémoriser la sortie déclenchée par chaque entrée. Si la transposition change avant le relâchement, arrêtez la hauteur d’origine. <code>examples/SharedKeyboard.cpp</code> illustre cette règle avec deux claviers, une surface et une application simulés.</p>\n<h2 id=\"transport\">Suivre le morceau<a class=\"heading-anchor\" href=\"#/fr/controllers/transport\" aria-label=\"Lien vers Suivre le morceau\">#</a></h2><p>Lancez <code>&amp; $cyalc render examples/StudioKeys.cyal --entry Metronome --frames 24001 --tempo 120 --rate 48000</code>. La lecture commence à la trame 0 en 4/4. Le temps suivant tombe 24 000 trames plus tard. Le programme accentue le premier temps de la mesure.</p>\n<p>Pour traiter des blocs, envoyez les changements de transport dans <code>BlockEvents::song</code>. À trame égale, le moteur applique dans l’ordre le transport, les réglages, les commandes, le MIDI et les modulations d’une seule note, puis calcule l’échantillon.</p>\n",
+      "text": "Partager le clavier # StudioKeys émet des demandes pour l’hôte. Lancez cette commande dans la session d’exemple . Les préfixes keys/ et surface/ désignent deux entrées MIDI distinctes. powershell Copier & $cyalc render examples/StudioKeys.cyal --entry StudioKeys --frames 6 --midi 1:keys/noteOn=48,0.75 --midi 3:surface/control=21,0.25 text Copier 1 bass.noteOn(60, 0.75, 1) 3 track/selected/volume.set(0.25) 3 surface.consume, event 1 La coupure se trouve par défaut à la touche 60. La basse reçoit la touche 48 transposée de 12 demi-tons vers le haut. Le contrôleur 21 demande une variation de volume et consomme l’événement d’origine. Essayez une touche au-dessus de 60 pour observer une action de la partie aiguë. Relâcher la bonne note # Dans l’hôte, utilisez NoteRouter pour mémoriser la sortie déclenchée par chaque entrée. Si la transposition change avant le relâchement, arrêtez la hauteur d’origine. examples/SharedKeyboard.cpp illustre cette règle avec deux claviers, une surface et une application simulés. Suivre le morceau # Lancez & $cyalc render examples/StudioKeys.cyal --entry Metronome --frames 24001 --tempo 120 --rate 48000 . La lecture commence à la trame 0 en 4/4. Le temps suivant tombe 24 000 trames plus tard. Le programme accentue le premier temps de la mesure. Pour traiter des blocs, envoyez les changements de transport dans BlockEvents::song . À trame égale, le moteur applique dans l’ordre le transport, les réglages, les commandes, le MIDI et les modulations d’une seule note, puis calcule l’échantillon. & $cyalc render examples/StudioKeys.cyal --entry StudioKeys --frames 6 --midi 1:keys/noteOn=48,0.75 --midi 3:surface/control=21,0.25 1 bass.noteOn(60, 0.75, 1) 3 track/selected/volume.set(0.25) 3 surface.consume, event 1",
+      "headings": [
+        {
+          "id": "split",
+          "text": "Partager le clavier",
+          "level": 2
+        },
+        {
+          "id": "release",
+          "text": "Relâcher la bonne note",
+          "level": 2
+        },
+        {
+          "id": "transport",
+          "text": "Suivre le morceau",
+          "level": 2
+        }
+      ],
+      "anchors": [
+        "L1",
+        "code-2-L1",
+        "code-2-L2",
+        "code-2-L3"
+      ],
+      "searchSections": [
+        {
+          "anchor": "split",
+          "start": 22,
+          "end": 717
+        },
+        {
+          "anchor": "release",
+          "start": 743,
+          "end": 1018
+        },
+        {
+          "anchor": "transport",
+          "start": 1039,
+          "end": 1537
+        }
+      ],
+      "languages": [
+        "powershell",
+        "text"
+      ],
+      "code": "& $cyalc render examples/StudioKeys.cyal --entry StudioKeys --frames 6 --midi 1:keys/noteOn=48,0.75 --midi 3:surface/control=21,0.25\n1 bass.noteOn(60, 0.75, 1)\n3 track/selected/volume.set(0.25)\n3 surface.consume, event 1",
+      "assets": [],
+      "links": [
+        "#/fr/trim/inspect"
+      ],
+      "kind": "guide",
+      "revision": "fba3751130c0"
+    },
+    {
+      "id": "graph",
+      "title": "Modifier un graphe audio",
+      "description": "Suivez les deux canaux, insérez un nœud et vérifiez le gain obtenu.",
+      "section": "Écriture de programmes",
+      "order": 5,
+      "parent": "language",
+      "previous": "language",
+      "next": "automation",
+      "sourceRevision": "1",
+      "locale": "fr",
+      "html": "<h2 id=\"path\">Suivre une trame<a class=\"heading-anchor\" href=\"#/fr/graph/path\" aria-label=\"Lien vers Suivre une trame\">#</a></h2><p>Dans <code>examples/Trim.cyal</code>, le premier câble conduit les deux canaux de <code>source</code> à <code>level.x</code>. Le second relie <code>level.y</code> à <code>result</code>. Sélectionnez le nœud central pour accéder aux valeurs des échantillons. La vue texte énumère les connexions.</p>\n<figure data-cydoc-module=\"graph\" data-cydoc-id=\"trim-flow\" data-config=\"{&quot;id&quot;:&quot;trim-flow&quot;,&quot;title&quot;:&quot;Trim · trajet du signal stéréo&quot;,&quot;nodes&quot;:[{&quot;id&quot;:&quot;source&quot;,&quot;title&quot;:&quot;Entrée · source&quot;,&quot;x&quot;:0,&quot;y&quot;:0,&quot;description&quot;:&quot;L’hôte fournit les canaux gauche et droit.&quot;,&quot;outputs&quot;:[{&quot;id&quot;:&quot;source&quot;,&quot;label&quot;:&quot;source&quot;,&quot;type&quot;:&quot;audio&quot;}]},{&quot;id&quot;:&quot;main-level&quot;,&quot;title&quot;:&quot;Level · main-level&quot;,&quot;x&quot;:300,&quot;y&quot;:0,&quot;description&quot;:&quot;Le réglage amount multiplie les deux échantillons de la trame.&quot;,&quot;inputs&quot;:[{&quot;id&quot;:&quot;x&quot;,&quot;label&quot;:&quot;x&quot;,&quot;type&quot;:&quot;audio&quot;}],&quot;outputs&quot;:[{&quot;id&quot;:&quot;y&quot;,&quot;label&quot;:&quot;y&quot;,&quot;type&quot;:&quot;audio&quot;}],&quot;link&quot;:&quot;doc:trim#render&quot;,&quot;href&quot;:&quot;#/fr/trim/render&quot;},{&quot;id&quot;:&quot;result&quot;,&quot;title&quot;:&quot;Sortie · result&quot;,&quot;x&quot;:600,&quot;y&quot;:0,&quot;description&quot;:&quot;Le signal traité revient à l’hôte.&quot;,&quot;inputs&quot;:[{&quot;id&quot;:&quot;result&quot;,&quot;label&quot;:&quot;result&quot;,&quot;type&quot;:&quot;audio&quot;}]}],&quot;links&quot;:[{&quot;from&quot;:[&quot;source&quot;,&quot;source&quot;],&quot;to&quot;:[&quot;main-level&quot;,&quot;x&quot;]},{&quot;from&quot;:[&quot;main-level&quot;,&quot;y&quot;],&quot;to&quot;:[&quot;result&quot;,&quot;result&quot;]}]}\"><p>Trim · trajet du signal stéréo · 3 nodes</p></figure><p>Le texte nomme le nœud <code>level</code>. Son identifiant stable est <code>main-level</code>. Utilisez cet identifiant pour les modifications et <code>amount</code> pour l’automation. Un câble doit relier deux ports de même nombre de canaux.</p>\n<h2 id=\"insert\">Insérer un second gain<a class=\"heading-anchor\" href=\"#/fr/graph/insert\" aria-label=\"Lien vers Insérer un second gain\">#</a></h2><p>Prévisualisez la modification dans la <a href=\"#/fr/trim/inspect\">même session PowerShell</a>.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>powershell</span><button type=\"button\" data-copy-code>Copier</button></div><pre><code class=\"language-powershell\"><span class=\"code-line\" id=\"L1\" data-line=\"1\">&amp; $cyalc edit examples/Trim.cyal Trim --insert Level second main-level/y result</span></code></pre></div><p>Le programme affiché relie désormais <code>level.y</code> à <code>second.x</code>, puis <code>second.y</code> à <code>result</code>. Le fichier d’origine reste intact. Pour mesurer l’effet, appliquez la modification à une copie neuve.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>powershell</span><button type=\"button\" data-copy-code>Copier</button></div><pre><code class=\"language-powershell\"><span class=\"code-line\" id=\"code-2-L1\" data-line=\"1\">Copy-Item examples/Trim.cyal build/TwoGains.cyal</span><span class=\"code-line\" id=\"code-2-L2\" data-line=\"2\">&amp; $cyalc edit build/TwoGains.cyal Trim --insert Level second main-level/y result --write</span><span class=\"code-line\" id=\"code-2-L3\" data-line=\"3\">&amp; $cyalc render build/TwoGains.cyal --entry Trim --frames 1 --input &quot;1,-0.5&quot;</span></code></pre></div><p>Vous devez lire <code>0: 0.25 -0.125</code>. Chaque gain vaut 0,5 au départ. Le signal est donc divisé deux fois par deux. Seul le gain d’origine reste accessible sous le nom <code>amount</code>.</p>\n<h2 id=\"undo\">Pouvoir annuler une modification<a class=\"heading-anchor\" href=\"#/fr/graph/undo\" aria-label=\"Lien vers Pouvoir annuler une modification\">#</a></h2><p><code>cyalc edit</code> applique les opérations en groupe. Avec <code>--write</code>, il enregistre le résultat valide et conserve les positions des cartes dans un fichier <code>.layout</code> distinct. Dans un éditeur, utilisez <code>Document</code> pour annuler un groupe, conserver les commentaires et continuer à jouer le <a href=\"#/fr/live/publish\">dernier programme valide</a> pendant une correction.</p>\n",
+      "text": "Suivre une trame # Dans examples/Trim.cyal , le premier câble conduit les deux canaux de source à level.x . Le second relie level.y à result . Sélectionnez le nœud central pour accéder aux valeurs des échantillons. La vue texte énumère les connexions. Trim · trajet du signal stéréo · 3 nodes Le texte nomme le nœud level . Son identifiant stable est main-level . Utilisez cet identifiant pour les modifications et amount pour l’automation. Un câble doit relier deux ports de même nombre de canaux. Insérer un second gain # Prévisualisez la modification dans la même session PowerShell . powershell Copier & $cyalc edit examples/Trim.cyal Trim --insert Level second main-level/y result Le programme affiché relie désormais level.y à second.x , puis second.y à result . Le fichier d’origine reste intact. Pour mesurer l’effet, appliquez la modification à une copie neuve. powershell Copier Copy-Item examples/Trim.cyal build/TwoGains.cyal & $cyalc edit build/TwoGains.cyal Trim --insert Level second main-level/y result --write & $cyalc render build/TwoGains.cyal --entry Trim --frames 1 --input \"1,-0.5\" Vous devez lire 0: 0.25 -0.125 . Chaque gain vaut 0,5 au départ. Le signal est donc divisé deux fois par deux. Seul le gain d’origine reste accessible sous le nom amount . Pouvoir annuler une modification # cyalc edit applique les opérations en groupe. Avec --write , il enregistre le résultat valide et conserve les positions des cartes dans un fichier .layout distinct. Dans un éditeur, utilisez Document pour annuler un groupe, conserver les commentaires et continuer à jouer le dernier programme valide pendant une correction. & $cyalc edit examples/Trim.cyal Trim --insert Level second main-level/y result Copy-Item examples/Trim.cyal build/TwoGains.cyal & $cyalc edit build/TwoGains.cyal Trim --insert Level second main-level/y result --write & $cyalc render build/TwoGains.cyal --entry Trim --frames 1 --input \"1,-0.5\"",
+      "headings": [
+        {
+          "id": "path",
+          "text": "Suivre une trame",
+          "level": 2
+        },
+        {
+          "id": "insert",
+          "text": "Insérer un second gain",
+          "level": 2
+        },
+        {
+          "id": "undo",
+          "text": "Pouvoir annuler une modification",
+          "level": 2
+        }
+      ],
+      "anchors": [
+        "L1",
+        "code-2-L1",
+        "code-2-L2",
+        "code-2-L3"
+      ],
+      "searchSections": [
+        {
+          "anchor": "path",
+          "start": 19,
+          "end": 498
+        },
+        {
+          "anchor": "insert",
+          "start": 524,
+          "end": 1275
+        },
+        {
+          "anchor": "undo",
+          "start": 1311,
+          "end": 1634
+        }
+      ],
+      "languages": [
+        "powershell"
+      ],
+      "code": "& $cyalc edit examples/Trim.cyal Trim --insert Level second main-level/y result\nCopy-Item examples/Trim.cyal build/TwoGains.cyal\n& $cyalc edit build/TwoGains.cyal Trim --insert Level second main-level/y result --write\n& $cyalc render build/TwoGains.cyal --entry Trim --frames 1 --input \"1,-0.5\"",
+      "assets": [],
+      "links": [
+        "#/fr/trim/render",
+        "#/fr/trim/inspect",
+        "#/fr/live/publish"
+      ],
+      "kind": "guide",
+      "revision": "9f665e1c550c"
+    },
+    {
+      "id": "host",
+      "title": "Intégrer la bibliothèque C++",
+      "description": "Installez le paquet CMake, compilez un texte et traitez un bloc sur place.",
+      "section": "Intégration dans un hôte",
+      "order": 9,
+      "previous": "controllers",
+      "next": "live",
+      "sourceRevision": "1",
+      "locale": "fr",
+      "html": "<h2 id=\"install\">Lier la bibliothèque à l’hôte<a class=\"heading-anchor\" href=\"#/fr/host/install\" aria-label=\"Lien vers Lier la bibliothèque à l’hôte\">#</a></h2><p>Après la <a href=\"#/fr/setup/native\">compilation Windows</a>, installez le paquet dans un dossier local.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>powershell</span><button type=\"button\" data-copy-code>Copier</button></div><pre><code class=\"language-powershell\"><span class=\"code-line\" id=\"L1\" data-line=\"1\">cmake --install build/windows-x64 --config Release --prefix &quot;$PWD/out&quot;</span></code></pre></div><p>Passez le chemin absolu de ce dossier <code>out</code> comme <code>CMAKE_PREFIX_PATH</code> à la configuration de votre projet C++20. Ajoutez ces lignes après avoir créé la cible <code>host</code>.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>cmake</span><button type=\"button\" data-copy-code>Copier</button></div><pre><code class=\"language-cmake\"><span class=\"code-line\" id=\"code-2-L1\" data-line=\"1\"><span class=\"token keyword\">find_package</span><span class=\"token punctuation\">(</span>CyAL <span class=\"token number\">0.8</span> CONFIG REQUIRED<span class=\"token punctuation\">)</span></span><span class=\"code-line\" id=\"code-2-L2\" data-line=\"2\"><span class=\"token keyword\">target_link_libraries</span><span class=\"token punctuation\">(</span>host <span class=\"token namespace\">PRIVATE</span> <span class=\"token inserted class-name\">CyAL::CyAL</span><span class=\"token punctuation\">)</span></span></code></pre></div><h2 id=\"block\">Traiter un bloc mono<a class=\"heading-anchor\" href=\"#/fr/host/block\" aria-label=\"Lien vers Traiter un bloc mono\">#</a></h2><p>L’exemple complet dans <code>tests/consumer/main.cpp</code> définit un effet mono <code>Gain</code> avec un seul réglage à l’indice 0. Cette fonction reçoit son texte et un tableau de quatre échantillons. Passez quatre valeurs de 1 pour obtenir <code>0.5, 0.5, 1, 1</code>.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>cpp</span><button type=\"button\" data-copy-code>Copier</button></div><pre><code class=\"language-cpp\"><span class=\"code-line\" id=\"code-3-L1\" data-line=\"1\"><span class=\"token macro property\"><span class=\"token directive-hash\">#</span><span class=\"token directive keyword\">include</span> <span class=\"token string\">&lt;cyal/CyAL.h></span></span></span><span class=\"code-line\" id=\"code-3-L2\" data-line=\"2\"> </span><span class=\"code-line\" id=\"code-3-L3\" data-line=\"3\"><span class=\"token keyword\">bool</span> <span class=\"token function\">renderGain</span><span class=\"token punctuation\">(</span><span class=\"token keyword\">const</span> cyal<span class=\"token double-colon punctuation\">::</span>SourceFile<span class=\"token operator\">&amp;</span> source<span class=\"token punctuation\">,</span> <span class=\"token keyword\">float</span> <span class=\"token punctuation\">(</span><span class=\"token operator\">&amp;</span>samples<span class=\"token punctuation\">)</span><span class=\"token punctuation\">[</span><span class=\"token number\">4</span><span class=\"token punctuation\">]</span><span class=\"token punctuation\">)</span> <span class=\"token punctuation\">{</span></span><span class=\"code-line\" id=\"code-3-L4\" data-line=\"4\">    <span class=\"token keyword\">const</span> <span class=\"token keyword\">auto</span> result <span class=\"token operator\">=</span> cyal<span class=\"token double-colon punctuation\">::</span><span class=\"token function\">compile</span><span class=\"token punctuation\">(</span>source<span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-3-L5\" data-line=\"5\">    <span class=\"token keyword\">if</span> <span class=\"token punctuation\">(</span><span class=\"token operator\">!</span>result<span class=\"token punctuation\">.</span>program<span class=\"token punctuation\">)</span> <span class=\"token keyword\">return</span> <span class=\"token boolean\">false</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-3-L6\" data-line=\"6\">    <span class=\"token keyword\">auto</span> instance <span class=\"token operator\">=</span> cyal<span class=\"token double-colon punctuation\">::</span><span class=\"token class-name\">Instance</span><span class=\"token double-colon punctuation\">::</span><span class=\"token function\">create</span><span class=\"token punctuation\">(</span>result<span class=\"token punctuation\">.</span>program<span class=\"token punctuation\">,</span> <span class=\"token string\">\"Gain\"</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-3-L7\" data-line=\"7\">    <span class=\"token keyword\">if</span> <span class=\"token punctuation\">(</span><span class=\"token operator\">!</span>instance <span class=\"token operator\">||</span> <span class=\"token operator\">!</span>instance<span class=\"token operator\">-></span><span class=\"token function\">prepare</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">{</span><span class=\"token number\">48000</span><span class=\"token punctuation\">,</span> <span class=\"token number\">4</span><span class=\"token punctuation\">,</span> <span class=\"token number\">1</span><span class=\"token punctuation\">}</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">)</span> <span class=\"token keyword\">return</span> <span class=\"token boolean\">false</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-3-L8\" data-line=\"8\"> </span><span class=\"code-line\" id=\"code-3-L9\" data-line=\"9\">    <span class=\"token keyword\">const</span> <span class=\"token keyword\">float</span><span class=\"token operator\">*</span> in<span class=\"token punctuation\">[</span><span class=\"token punctuation\">]</span> <span class=\"token operator\">=</span> <span class=\"token punctuation\">{</span>samples<span class=\"token punctuation\">}</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-3-L10\" data-line=\"10\">    <span class=\"token keyword\">float</span><span class=\"token operator\">*</span> out<span class=\"token punctuation\">[</span><span class=\"token punctuation\">]</span> <span class=\"token operator\">=</span> <span class=\"token punctuation\">{</span>samples<span class=\"token punctuation\">}</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-3-L11\" data-line=\"11\">    <span class=\"token keyword\">const</span> cyal<span class=\"token double-colon punctuation\">::</span>ParameterEvent events<span class=\"token punctuation\">[</span><span class=\"token punctuation\">]</span> <span class=\"token operator\">=</span> <span class=\"token punctuation\">{</span><span class=\"token punctuation\">{</span><span class=\"token number\">2</span><span class=\"token punctuation\">,</span> <span class=\"token number\">0</span><span class=\"token punctuation\">,</span> <span class=\"token number\">1.0</span><span class=\"token punctuation\">}</span><span class=\"token punctuation\">}</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-3-L12\" data-line=\"12\">    <span class=\"token keyword\">return</span> instance<span class=\"token operator\">-></span><span class=\"token function\">process</span><span class=\"token punctuation\">(</span>in<span class=\"token punctuation\">,</span> out<span class=\"token punctuation\">,</span> <span class=\"token number\">4</span><span class=\"token punctuation\">,</span> events<span class=\"token punctuation\">)</span><span class=\"token punctuation\">.</span>status <span class=\"token operator\">==</span> cyal<span class=\"token double-colon punctuation\">::</span>ProcessStatus<span class=\"token double-colon punctuation\">::</span>ok<span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-3-L13\" data-line=\"13\"><span class=\"token punctuation\">}</span></span></code></pre></div><p><code>compile</code> renvoie un programme et des diagnostics. Si le programme est nul, affichez chaque diagnostic avec <code>cyal::format</code>. Le nom transmis à <code>create</code> doit désigner un point d’entrée public. <code>prepare</code> fixe la cadence, le nombre maximal de trames par bloc et la capacité de chaque liste d’événements. L’événement passe le réglage 0 à 1 à la trame 2.</p>\n<h2 id=\"threads\">Séparer la préparation du traitement audio<a class=\"heading-anchor\" href=\"#/fr/host/threads\" aria-label=\"Lien vers Séparer la préparation du traitement audio\">#</a></h2><p>Dans un hôte en lecture, compilez, créez et préparez l’instance <strong>une seule fois hors du rappel audio</strong>. Réutilisez-la pour les blocs successifs. Prévoyez un pointeur par canal dans l’ordre des ports. Un seul thread traite une instance à la fois. Vérifiez <code>ProcessResult::status</code>, les indicateurs de valeurs non finies et la place disponible pour les actions. Triez les événements de chaque liste. Un décalage égal à la longueur du bloc appartient au bloc suivant, à la trame zéro.</p>\n<p>Utilisez <code>Library::finder()</code> pour résoudre les imports. Choisissez <a href=\"#/fr/live/publish\">Player</a> pour modifier le programme pendant la lecture ou <a href=\"#/fr/modules/load\">chargez un module natif</a> pour éviter la compilation dans l’hôte.</p>\n",
+      "text": "Lier la bibliothèque à l’hôte # Après la compilation Windows , installez le paquet dans un dossier local. powershell Copier cmake --install build/windows-x64 --config Release --prefix \"$PWD/out\" Passez le chemin absolu de ce dossier out comme CMAKE_PREFIX_PATH à la configuration de votre projet C++20. Ajoutez ces lignes après avoir créé la cible host . cmake Copier find_package ( CyAL 0.8 CONFIG REQUIRED ) target_link_libraries ( host PRIVATE CyAL::CyAL ) Traiter un bloc mono # L’exemple complet dans tests/consumer/main.cpp définit un effet mono Gain avec un seul réglage à l’indice 0. Cette fonction reçoit son texte et un tableau de quatre échantillons. Passez quatre valeurs de 1 pour obtenir 0.5, 0.5, 1, 1 . cpp Copier # include <cyal/CyAL.h> bool renderGain ( const cyal :: SourceFile & source , float ( & samples ) [ 4 ] ) { const auto result = cyal :: compile ( source ) ; if ( ! result . program ) return false ; auto instance = cyal :: Instance :: create ( result . program , \"Gain\" ) ; if ( ! instance || ! instance -> prepare ( { 48000 , 4 , 1 } ) ) return false ; const float * in [ ] = { samples } ; float * out [ ] = { samples } ; const cyal :: ParameterEvent events [ ] = { { 2 , 0 , 1.0 } } ; return instance -> process ( in , out , 4 , events ) . status == cyal :: ProcessStatus :: ok ; } compile renvoie un programme et des diagnostics. Si le programme est nul, affichez chaque diagnostic avec cyal::format . Le nom transmis à create doit désigner un point d’entrée public. prepare fixe la cadence, le nombre maximal de trames par bloc et la capacité de chaque liste d’événements. L’événement passe le réglage 0 à 1 à la trame 2. Séparer la préparation du traitement audio # Dans un hôte en lecture, compilez, créez et préparez l’instance une seule fois hors du rappel audio . Réutilisez-la pour les blocs successifs. Prévoyez un pointeur par canal dans l’ordre des ports. Un seul thread traite une instance à la fois. Vérifiez ProcessResult::status , les indicateurs de valeurs non finies et la place disponible pour les actions. Triez les événements de chaque liste. Un décalage égal à la longueur du bloc appartient au bloc suivant, à la trame zéro. Utilisez Library::finder() pour résoudre les imports. Choisissez Player pour modifier le programme pendant la lecture ou chargez un module natif pour éviter la compilation dans l’hôte. cmake --install build/windows-x64 --config Release --prefix \"$PWD/out\" find_package(CyAL 0.8 CONFIG REQUIRED) target_link_libraries(host PRIVATE CyAL::CyAL) #include <cyal/CyAL.h> bool renderGain(const cyal::SourceFile& source, float (&samples)[4]) { const auto result = cyal::compile(source); if (!result.program) return false; auto instance = cyal::Instance::create(result.program, \"Gain\"); if (!instance || !instance->prepare({48000, 4, 1})) return false; const float* in[] = {samples}; float* out[] = {samples}; const cyal::ParameterEvent events[] = {{2, 0, 1.0}}; return instance->process(in, out, 4, events).status == cyal::ProcessStatus::ok; }",
+      "headings": [
+        {
+          "id": "install",
+          "text": "Lier la bibliothèque à l’hôte",
+          "level": 2
+        },
+        {
+          "id": "block",
+          "text": "Traiter un bloc mono",
+          "level": 2
+        },
+        {
+          "id": "threads",
+          "text": "Séparer la préparation du traitement audio",
+          "level": 2
+        }
+      ],
+      "anchors": [
+        "L1",
+        "code-2-L1",
+        "code-2-L2",
+        "code-3-L1",
+        "code-3-L2",
+        "code-3-L3",
+        "code-3-L4",
+        "code-3-L5",
+        "code-3-L6",
+        "code-3-L7",
+        "code-3-L8",
+        "code-3-L9",
+        "code-3-L10",
+        "code-3-L11",
+        "code-3-L12",
+        "code-3-L13"
+      ],
+      "searchSections": [
+        {
+          "anchor": "install",
+          "start": 32,
+          "end": 459
+        },
+        {
+          "anchor": "block",
+          "start": 483,
+          "end": 1654
+        },
+        {
+          "anchor": "threads",
+          "start": 1700,
+          "end": 2362
+        }
+      ],
+      "languages": [
+        "powershell",
+        "cmake",
+        "cpp"
+      ],
+      "code": "cmake --install build/windows-x64 --config Release --prefix \"$PWD/out\"\nfind_package(CyAL 0.8 CONFIG REQUIRED)\ntarget_link_libraries(host PRIVATE CyAL::CyAL)\n#include <cyal/CyAL.h>\n\nbool renderGain(const cyal::SourceFile& source, float (&samples)[4]) {\n    const auto result = cyal::compile(source);\n    if (!result.program) return false;\n    auto instance = cyal::Instance::create(result.program, \"Gain\");\n    if (!instance || !instance->prepare({48000, 4, 1})) return false;\n\n    const float* in[] = {samples};\n    float* out[] = {samples};\n    const cyal::ParameterEvent events[] = {{2, 0, 1.0}};\n    return instance->process(in, out, 4, events).status == cyal::ProcessStatus::ok;\n}",
+      "assets": [],
+      "links": [
+        "#/fr/setup/native",
+        "#/fr/live/publish",
+        "#/fr/modules/load"
+      ],
+      "kind": "guide",
+      "revision": "3f94601e74e8"
+    },
+    {
+      "id": "language",
+      "title": "Écrire un effet",
+      "description": "Déclarez un point d’entrée public, traitez une trame stéréo et conservez un état entre deux appels.",
+      "section": "Écriture de programmes",
+      "order": 4,
+      "previous": "trim",
+      "next": "graph",
+      "sourceRevision": "1",
+      "locale": "fr",
+      "html": "<h2 id=\"sample\">Créer un petit processeur<a class=\"heading-anchor\" href=\"#/fr/language/sample\" aria-label=\"Lien vers Créer un petit processeur\">#</a></h2><p>Enregistrez ce texte en UTF-8 dans <code>build/Half.cyal</code>. Reprenez la <a href=\"#/fr/trim/inspect\">variable PowerShell du premier exercice</a>.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>text</span><button type=\"button\" data-copy-code>Copier</button></div><pre><code class=\"language-text\"><span class=\"code-line\" id=\"L1\" data-line=\"1\">module demo.half;</span><span class=\"code-line\" id=\"L2\" data-line=\"2\"> </span><span class=\"code-line\" id=\"L3\" data-line=\"3\">pub effect Half {</span><span class=\"code-line\" id=\"L4\" data-line=\"4\">    in audio&lt;2> x;</span><span class=\"code-line\" id=\"L5\" data-line=\"5\">    out audio&lt;2> y;</span><span class=\"code-line\" id=\"L6\" data-line=\"6\">    param float gain = 0.5 range(0.0, 2.0) id(\"gain\");</span><span class=\"code-line\" id=\"L7\" data-line=\"7\">    sample { y = x * gain; }</span><span class=\"code-line\" id=\"L8\" data-line=\"8\">}</span></code></pre></div><div class=\"code-block\"><div class=\"code-toolbar\"><span>powershell</span><button type=\"button\" data-copy-code>Copier</button></div><pre><code class=\"language-powershell\"><span class=\"code-line\" id=\"code-2-L1\" data-line=\"1\">&amp; $cyalc check build/Half.cyal</span><span class=\"code-line\" id=\"code-2-L2\" data-line=\"2\">&amp; $cyalc render build/Half.cyal --entry Half --frames 2 --input &quot;0.8,0.2&quot;</span></code></pre></div><p>Vous devez obtenir <code>0.4 0.1</code> sur les deux lignes. Un module donne un nom à un ensemble de déclarations. Le mot <code>pub</code> rend <code>Half</code> accessible comme point d’entrée. Le bloc <code>sample</code> s’exécute une fois par trame. Multiplier <code>audio&lt;2&gt;</code> par un nombre applique le gain aux deux canaux.</p>\n<h2 id=\"state\">Conserver une valeur entre deux trames<a class=\"heading-anchor\" href=\"#/fr/language/state\" aria-label=\"Lien vers Conserver une valeur entre deux trames\">#</a></h2><p>Pour retarder le résultat d’une trame, remplacez la ligne <code>sample</code> par cette déclaration et ce bloc.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>text</span><button type=\"button\" data-copy-code>Copier</button></div><pre><code class=\"language-text\"><span class=\"code-line\" id=\"code-3-L1\" data-line=\"1\">state audio&lt;2> previous = 0.0;</span><span class=\"code-line\" id=\"code-3-L2\" data-line=\"2\">sample {</span><span class=\"code-line\" id=\"code-3-L3\" data-line=\"3\">    y = previous;</span><span class=\"code-line\" id=\"code-3-L4\" data-line=\"4\">    previous = x * gain;</span><span class=\"code-line\" id=\"code-3-L5\" data-line=\"5\">}</span></code></pre></div><p>Relancez le même calcul. La trame 0 est silencieuse. La trame 1 contient l’entrée de la trame 0 multipliée par le gain. Chaque instance possède son propre <code>state</code>. Pour un historique plus long, suivez <code>examples/Echo.cyal</code> et dimensionnez un <code>delay</code> en fonction de <code>sampleRate</code>. Écrivez-y exactement une fois par trame sur chaque chemin d’exécution.</p>\n<h2 id=\"imports\">Réutiliser un module<a class=\"heading-anchor\" href=\"#/fr/language/imports\" aria-label=\"Lien vers Réutiliser un module\">#</a></h2><p><code>examples/Chorus.cyal</code> importe <code>swing</code> et <code>turned</code> depuis <code>studio.tools</code>, déclaré dans <code>examples/Studio.cyal</code>. Lancez <code>&amp; $cyalc check examples/Chorus.cyal</code>. Le compilateur parcourt les fichiers <code>.cyal</code> voisins en cherchant le nom du module. Ajoutez <code>--library</code> pour chaque dossier supplémentaire. Évitez les dépendances circulaires et déclarez les éléments réutilisables avec <code>pub</code>.</p>\n",
+      "text": "Créer un petit processeur # Enregistrez ce texte en UTF-8 dans build/Half.cyal . Reprenez la variable PowerShell du premier exercice . text Copier module demo.half; pub effect Half { in audio<2> x; out audio<2> y; param float gain = 0.5 range(0.0, 2.0) id(\"gain\"); sample { y = x * gain; } } powershell Copier & $cyalc check build/Half.cyal & $cyalc render build/Half.cyal --entry Half --frames 2 --input \"0.8,0.2\" Vous devez obtenir 0.4 0.1 sur les deux lignes. Un module donne un nom à un ensemble de déclarations. Le mot pub rend Half accessible comme point d’entrée. Le bloc sample s’exécute une fois par trame. Multiplier audio<2> par un nombre applique le gain aux deux canaux. Conserver une valeur entre deux trames # Pour retarder le résultat d’une trame, remplacez la ligne sample par cette déclaration et ce bloc. text Copier state audio<2> previous = 0.0; sample { y = previous; previous = x * gain; } Relancez le même calcul. La trame 0 est silencieuse. La trame 1 contient l’entrée de la trame 0 multipliée par le gain. Chaque instance possède son propre state . Pour un historique plus long, suivez examples/Echo.cyal et dimensionnez un delay en fonction de sampleRate . Écrivez-y exactement une fois par trame sur chaque chemin d’exécution. Réutiliser un module # examples/Chorus.cyal importe swing et turned depuis studio.tools , déclaré dans examples/Studio.cyal . Lancez & $cyalc check examples/Chorus.cyal . Le compilateur parcourt les fichiers .cyal voisins en cherchant le nom du module. Ajoutez --library pour chaque dossier supplémentaire. Évitez les dépendances circulaires et déclarez les éléments réutilisables avec pub . module demo.half; pub effect Half { in audio<2> x; out audio<2> y; param float gain = 0.5 range(0.0, 2.0) id(\"gain\"); sample { y = x * gain; } } & $cyalc check build/Half.cyal & $cyalc render build/Half.cyal --entry Half --frames 2 --input \"0.8,0.2\" state audio<2> previous = 0.0; sample { y = previous; previous = x * gain; }",
+      "headings": [
+        {
+          "id": "sample",
+          "text": "Créer un petit processeur",
+          "level": 2
+        },
+        {
+          "id": "state",
+          "text": "Conserver une valeur entre deux trames",
+          "level": 2
+        },
+        {
+          "id": "imports",
+          "text": "Réutiliser un module",
+          "level": 2
+        }
+      ],
+      "anchors": [
+        "L1",
+        "L2",
+        "L3",
+        "L4",
+        "L5",
+        "L6",
+        "L7",
+        "L8",
+        "code-2-L1",
+        "code-2-L2",
+        "code-3-L1",
+        "code-3-L2",
+        "code-3-L3",
+        "code-3-L4",
+        "code-3-L5"
+      ],
+      "searchSections": [
+        {
+          "anchor": "sample",
+          "start": 28,
+          "end": 683
+        },
+        {
+          "anchor": "state",
+          "start": 725,
+          "end": 1255
+        },
+        {
+          "anchor": "imports",
+          "start": 1279,
+          "end": 1647
+        }
+      ],
+      "languages": [
+        "text",
+        "powershell"
+      ],
+      "code": "module demo.half;\n\npub effect Half {\n    in audio<2> x;\n    out audio<2> y;\n    param float gain = 0.5 range(0.0, 2.0) id(\"gain\");\n    sample { y = x * gain; }\n}\n& $cyalc check build/Half.cyal\n& $cyalc render build/Half.cyal --entry Half --frames 2 --input \"0.8,0.2\"\nstate audio<2> previous = 0.0;\nsample {\n    y = previous;\n    previous = x * gain;\n}",
+      "assets": [],
+      "links": [
+        "#/fr/trim/inspect"
+      ],
+      "kind": "guide",
+      "revision": "62f3191e7c61"
+    },
+    {
+      "id": "live",
+      "title": "Modifier pendant la lecture",
+      "description": "Gardez le dernier programme valide en lecture pendant qu’un processus séparé prépare son remplaçant.",
+      "section": "Intégration dans un hôte",
+      "order": 10,
+      "parent": "host",
+      "previous": "host",
+      "next": "modules",
+      "sourceRevision": "1",
+      "locale": "fr",
+      "html": "<h2 id=\"demo\">Observer une modification en direct<a class=\"heading-anchor\" href=\"#/fr/live/demo\" aria-label=\"Lien vers Observer une modification en direct\">#</a></h2><p>Avec la compilation Windows complète et les tests activés, lancez l’hôte simulé.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>powershell</span><button type=\"button\" data-copy-code>Copier</button></div><pre><code class=\"language-powershell\"><span class=\"code-line\" id=\"L1\" data-line=\"1\">./build/windows-x64/tests/Release/CyALLiveEdit.exe ./build/windows-x64/Release/cyalc.exe ./build/live-cache</span></code></pre></div><p>Il règle le gain à 0,25, saisit une expression incomplète, corrige la valeur à 0,75 puis revient à 0,25. Tant que le texte est invalide, le gain précédent reste appliqué au signal simulé. Relancez l’exemple pour observer le cache des modules.</p>\n<h2 id=\"publish\">Publier une révision<a class=\"heading-anchor\" href=\"#/fr/live/publish\" aria-label=\"Lien vers Publier une révision\">#</a></h2><ol>\n<li>Sur le thread de contrôle, modifiez un <code>Document</code>. Lisez les diagnostics et publiez uniquement si <code>isValid()</code> est vrai et que le programme a changé. Un commentaire ou un déplacement de carte peut conserver le même programme.</li>\n<li>Appelez <code>Player::publish</code> avec le programme et la révision. En cas d’acceptation, passez les mêmes valeurs et un identifiant de document à <code>Builder::request</code>. La lecture peut déjà utiliser l’évaluateur.</li>\n<li>Interrogez <code>Builder::next</code> sur le thread de contrôle. Publiez l’exécutable reçu avec sa révision d’origine. Si la compilation échoue, poursuivez la lecture sur l’évaluateur.</li>\n<li>Appelez régulièrement <code>collect()</code> sur le thread de contrôle. Le thread audio appelle <code>process</code> sur des blocs préalloués. Arrêtez l’audio avant de détruire le lecteur.</li>\n</ol>\n<h2 id=\"state\">Maîtriser la transition<a class=\"heading-anchor\" href=\"#/fr/live/state\" aria-label=\"Lien vers Maîtriser la transition\">#</a></h2><p>Changer de moteur pour le même programme préserve le signal. Un programme différent reprend les états compatibles par chemin et format avec un fondu de 20 ms par défaut. Les longs retards peuvent d’abord demander plusieurs blocs de remplissage. Si la disposition des ports audio change, créez un nouveau lecteur et refaites ses connexions. Vérifiez le <code>PublishStatus</code> renvoyé avant de poursuivre.</p>\n<p>Pour aligner la transition sur un temps, utilisez <code>Start::nextMark</code> et marquez une trame. <code>goBack()</code> revient au programme précédent ou annule une révision en attente. Le cache contient du code exécutable. Choisissez un dossier sous le contrôle de l’utilisateur de l’hôte.</p>\n",
+      "text": "Observer une modification en direct # Avec la compilation Windows complète et les tests activés, lancez l’hôte simulé. powershell Copier ./build/windows-x64/tests/Release/CyALLiveEdit.exe ./build/windows-x64/Release/cyalc.exe ./build/live-cache Il règle le gain à 0,25, saisit une expression incomplète, corrige la valeur à 0,75 puis revient à 0,25. Tant que le texte est invalide, le gain précédent reste appliqué au signal simulé. Relancez l’exemple pour observer le cache des modules. Publier une révision # Sur le thread de contrôle, modifiez un Document . Lisez les diagnostics et publiez uniquement si isValid() est vrai et que le programme a changé. Un commentaire ou un déplacement de carte peut conserver le même programme. Appelez Player::publish avec le programme et la révision. En cas d’acceptation, passez les mêmes valeurs et un identifiant de document à Builder::request . La lecture peut déjà utiliser l’évaluateur. Interrogez Builder::next sur le thread de contrôle. Publiez l’exécutable reçu avec sa révision d’origine. Si la compilation échoue, poursuivez la lecture sur l’évaluateur. Appelez régulièrement collect() sur le thread de contrôle. Le thread audio appelle process sur des blocs préalloués. Arrêtez l’audio avant de détruire le lecteur. Maîtriser la transition # Changer de moteur pour le même programme préserve le signal. Un programme différent reprend les états compatibles par chemin et format avec un fondu de 20 ms par défaut. Les longs retards peuvent d’abord demander plusieurs blocs de remplissage. Si la disposition des ports audio change, créez un nouveau lecteur et refaites ses connexions. Vérifiez le PublishStatus renvoyé avant de poursuivre. Pour aligner la transition sur un temps, utilisez Start::nextMark et marquez une trame. goBack() revient au programme précédent ou annule une révision en attente. Le cache contient du code exécutable. Choisissez un dossier sous le contrôle de l’utilisateur de l’hôte. ./build/windows-x64/tests/Release/CyALLiveEdit.exe ./build/windows-x64/Release/cyalc.exe ./build/live-cache",
+      "headings": [
+        {
+          "id": "demo",
+          "text": "Observer une modification en direct",
+          "level": 2
+        },
+        {
+          "id": "publish",
+          "text": "Publier une révision",
+          "level": 2
+        },
+        {
+          "id": "state",
+          "text": "Maîtriser la transition",
+          "level": 2
+        }
+      ],
+      "anchors": [
+        "L1"
+      ],
+      "searchSections": [
+        {
+          "anchor": "demo",
+          "start": 38,
+          "end": 487
+        },
+        {
+          "anchor": "publish",
+          "start": 511,
+          "end": 1267
+        },
+        {
+          "anchor": "state",
+          "start": 1294,
+          "end": 1956
+        }
+      ],
+      "languages": [
+        "powershell"
+      ],
+      "code": "./build/windows-x64/tests/Release/CyALLiveEdit.exe ./build/windows-x64/Release/cyalc.exe ./build/live-cache",
+      "assets": [],
+      "links": [],
+      "kind": "guide",
+      "revision": "a1ec820e4171"
+    },
+    {
+      "id": "modules",
+      "title": "Modules natifs et ABI C",
+      "description": "Compilez une DLL Windows x64, examinez son manifeste et repérez la fonction d’entrée en C.",
+      "section": "Intégration dans un hôte",
+      "order": 11,
+      "parent": "host",
+      "previous": "live",
+      "next": "troubleshooting",
+      "sourceRevision": "1",
+      "locale": "fr",
+      "html": "<h2 id=\"build\">Compiler une DLL<a class=\"heading-anchor\" href=\"#/fr/modules/build\" aria-label=\"Lien vers Compiler une DLL\">#</a></h2><p>Utilisez la compilation Windows complète. Dans la <a href=\"#/fr/trim/inspect\">session PowerShell</a>, compilez une voix dans le dossier de construction.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>powershell</span><button type=\"button\" data-copy-code>Copier</button></div><pre><code class=\"language-powershell\"><span class=\"code-line\" id=\"L1\" data-line=\"1\">&amp; $cyalc build examples/ReferenceVoice.cyal --output build/ReferenceVoice.dll</span></code></pre></div><p><code>ReferenceVoice.dll</code> contient le code exécutable. <code>ReferenceVoice.dll.json</code> décrit le module, ses points d’entrée, les ports, les réglages, la mémoire et les versions du compilateur. Lisez ce JSON pour proposer un choix de points d’entrée avant de charger le code. Une sortie en <code>.obj</code> arrête la compilation avant l’édition des liens.</p>\n<h2 id=\"load\">Charger le module en C++<a class=\"heading-anchor\" href=\"#/fr/modules/load\" aria-label=\"Lien vers Charger le module en C++\">#</a></h2><p>Chargez uniquement des modules de confiance. Le module s’exécute avec les droits de l’hôte. Appelez <code>cyal::loadModule(path, error)</code> depuis <code>&lt;cyal/Executable.h&gt;</code> hors du rappel audio. Si le résultat est nul, <code>error</code> indique la raison. En cas de réussite, passez le résultat à <code>Instance::create</code> avec un point d’entrée du manifeste, puis <a href=\"#/fr/host/block\">préparez et traitez les blocs</a>. La lecture fonctionne sans installation de LLVM.</p>\n<h2 id=\"abi\">Utiliser le contrat C<a class=\"heading-anchor\" href=\"#/fr/modules/abi\" aria-label=\"Lien vers Utiliser le contrat C\">#</a></h2><p>Suivez <code>tests/client/client.c</code> avec <code>&lt;cyal/Module.h&gt;</code>. Résolvez <code>cyal_module</code> comme une <code>CyalModuleFunction</code>. Demandez <code>CYAL_MODULE_ABI</code>, qui vaut 5 dans CyAL 0.8.0. Arrêtez-vous si le résultat est nul. Vérifiez la taille de chaque description avant de lire les champs facultatifs.</p>\n<ol>\n<li>Choisissez le point d’entrée. Allouez <code>memorySize</code> octets alignés sur <code>memoryAlignment</code> et initialisez une fois.</li>\n<li>Préparez la cadence et les limites des blocs de l’hôte. Relevez la latence, la durée de fin du son et la mémoire nécessaire.</li>\n<li>Allouez le stockage aligné sur <code>CYAL_STORAGE_ALIGNMENT</code>, démarrez et traitez les blocs. Si la cadence change, recommencez la préparation et le démarrage.</li>\n<li>Gardez le module chargé jusqu’à la fin de toutes les instances et de leurs rappels.</li>\n</ol>\n",
+      "text": "Compiler une DLL # Utilisez la compilation Windows complète. Dans la session PowerShell , compilez une voix dans le dossier de construction. powershell Copier & $cyalc build examples/ReferenceVoice.cyal --output build/ReferenceVoice.dll ReferenceVoice.dll contient le code exécutable. ReferenceVoice.dll.json décrit le module, ses points d’entrée, les ports, les réglages, la mémoire et les versions du compilateur. Lisez ce JSON pour proposer un choix de points d’entrée avant de charger le code. Une sortie en .obj arrête la compilation avant l’édition des liens. Charger le module en C++ # Chargez uniquement des modules de confiance. Le module s’exécute avec les droits de l’hôte. Appelez cyal::loadModule(path, error) depuis <cyal/Executable.h> hors du rappel audio. Si le résultat est nul, error indique la raison. En cas de réussite, passez le résultat à Instance::create avec un point d’entrée du manifeste, puis préparez et traitez les blocs . La lecture fonctionne sans installation de LLVM. Utiliser le contrat C # Suivez tests/client/client.c avec <cyal/Module.h> . Résolvez cyal_module comme une CyalModuleFunction . Demandez CYAL_MODULE_ABI , qui vaut 5 dans CyAL 0.8.0. Arrêtez-vous si le résultat est nul. Vérifiez la taille de chaque description avant de lire les champs facultatifs. Choisissez le point d’entrée. Allouez memorySize octets alignés sur memoryAlignment et initialisez une fois. Préparez la cadence et les limites des blocs de l’hôte. Relevez la latence, la durée de fin du son et la mémoire nécessaire. Allouez le stockage aligné sur CYAL_STORAGE_ALIGNMENT , démarrez et traitez les blocs. Si la cadence change, recommencez la préparation et le démarrage. Gardez le module chargé jusqu’à la fin de toutes les instances et de leurs rappels. & $cyalc build examples/ReferenceVoice.cyal --output build/ReferenceVoice.dll",
+      "headings": [
+        {
+          "id": "build",
+          "text": "Compiler une DLL",
+          "level": 2
+        },
+        {
+          "id": "load",
+          "text": "Charger le module en C++",
+          "level": 2
+        },
+        {
+          "id": "abi",
+          "text": "Utiliser le contrat C",
+          "level": 2
+        }
+      ],
+      "anchors": [
+        "L1"
+      ],
+      "searchSections": [
+        {
+          "anchor": "build",
+          "start": 19,
+          "end": 565
+        },
+        {
+          "anchor": "load",
+          "start": 593,
+          "end": 1001
+        },
+        {
+          "anchor": "abi",
+          "start": 1026,
+          "end": 1771
+        }
+      ],
+      "languages": [
+        "powershell"
+      ],
+      "code": "& $cyalc build examples/ReferenceVoice.cyal --output build/ReferenceVoice.dll",
+      "assets": [],
+      "links": [
+        "#/fr/trim/inspect",
+        "#/fr/host/block"
+      ],
+      "kind": "guide",
+      "revision": "77aa26b2e6bb"
+    },
+    {
+      "id": "overview",
+      "title": "CyAL en pratique",
+      "description": "Choisissez un exemple, exécutez un processeur ou intégrez le moteur à un hôte audio.",
+      "section": "Premiers pas",
+      "order": 1,
+      "previous": "",
+      "next": "setup",
+      "sourceRevision": "1",
+      "locale": "fr",
+      "html": "<p>CyAL décrit comment un processeur audio transforme les échantillons et réagit aux événements. L’hôte fournit des blocs audio, des notes et des commandes. L’outil <code>cyalc</code> permet d’essayer le même programme dans un terminal et de lire les valeurs de chaque trame de sortie.</p>\n<h2 id=\"start\">Choisir une tâche<a class=\"heading-anchor\" href=\"#/fr/overview/start\" aria-label=\"Lien vers Choisir une tâche\">#</a></h2><table>\n<thead>\n<tr>\n<th>Objectif</th>\n<th>Point de départ</th>\n<th>Résultat à observer</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>Exécuter un premier effet</td>\n<td><a href=\"#/fr/setup/native\">Compiler les outils</a> et <a href=\"#/fr/trim/render\">lancer Trim</a></td>\n<td>Le gain change à la trame 2</td>\n</tr>\n<tr>\n<td>Relier deux effets</td>\n<td><a href=\"#/fr/graph/insert\">Modifier un graphe</a></td>\n<td>Deux gains de moitié donnent un quart du signal</td>\n</tr>\n<tr>\n<td>Faire varier un réglage</td>\n<td><a href=\"#/fr/automation/ramps\">Automatiser un compresseur</a></td>\n<td>La sortie de contrôle suit la réduction du gain</td>\n</tr>\n<tr>\n<td>Jouer d’un instrument</td>\n<td><a href=\"#/fr/voices/sampler\">Charger une banque de sons</a></td>\n<td>Chaque note choisit une zone selon sa touche et sa vélocité</td>\n</tr>\n<tr>\n<td>Raccorder un clavier</td>\n<td><a href=\"#/fr/controllers/split\">Router les événements</a></td>\n<td>Le do central sépare la basse de la partie aiguë</td>\n</tr>\n<tr>\n<td>Intégrer CyAL</td>\n<td><a href=\"#/fr/host/block\">Traiter un bloc en C++</a></td>\n<td>Un tampon préalloué reçoit le résultat</td>\n</tr>\n</tbody></table>\n<h2 id=\"engines\">Choisir un moteur<a class=\"heading-anchor\" href=\"#/fr/overview/engines\" aria-label=\"Lien vers Choisir un moteur\">#</a></h2><p>L’évaluateur exécute immédiatement le programme vérifié. Le JIT produit du code machine en mémoire. Pour un hôte Windows x64 distinct, <a href=\"#/fr/modules/build\">compilez un module</a>. Un <a href=\"#/fr/live/publish\">éditeur en direct</a> peut démarrer sur l’évaluateur pendant que le compilateur travaille en arrière-plan.</p>\n<p>Les exemples utilisent PowerShell à la racine du dépôt. La compilation complète permet de les réaliser tous. CyAL 0.8.0 fournit une bibliothèque et un outil en console. L’hôte assure l’interface graphique, l’accès aux appareils et le décodage MIDI.</p>\n",
+      "text": "CyAL décrit comment un processeur audio transforme les échantillons et réagit aux événements. L’hôte fournit des blocs audio, des notes et des commandes. L’outil cyalc permet d’essayer le même programme dans un terminal et de lire les valeurs de chaque trame de sortie. Choisir une tâche # Objectif Point de départ Résultat à observer Exécuter un premier effet Compiler les outils et lancer Trim Le gain change à la trame 2 Relier deux effets Modifier un graphe Deux gains de moitié donnent un quart du signal Faire varier un réglage Automatiser un compresseur La sortie de contrôle suit la réduction du gain Jouer d’un instrument Charger une banque de sons Chaque note choisit une zone selon sa touche et sa vélocité Raccorder un clavier Router les événements Le do central sépare la basse de la partie aiguë Intégrer CyAL Traiter un bloc en C++ Un tampon préalloué reçoit le résultat Choisir un moteur # L’évaluateur exécute immédiatement le programme vérifié. Le JIT produit du code machine en mémoire. Pour un hôte Windows x64 distinct, compilez un module . Un éditeur en direct peut démarrer sur l’évaluateur pendant que le compilateur travaille en arrière-plan. Les exemples utilisent PowerShell à la racine du dépôt. La compilation complète permet de les réaliser tous. CyAL 0.8.0 fournit une bibliothèque et un outil en console. L’hôte assure l’interface graphique, l’accès aux appareils et le décodage MIDI.",
+      "headings": [
+        {
+          "id": "start",
+          "text": "Choisir une tâche",
+          "level": 2
+        },
+        {
+          "id": "engines",
+          "text": "Choisir un moteur",
+          "level": 2
+        }
+      ],
+      "anchors": [],
+      "searchSections": [
+        {
+          "anchor": "start",
+          "start": 290,
+          "end": 885
+        },
+        {
+          "anchor": "engines",
+          "start": 906,
+          "end": 1416
+        }
+      ],
+      "languages": [],
+      "code": "",
+      "assets": [],
+      "links": [
+        "#/fr/setup/native",
+        "#/fr/trim/render",
+        "#/fr/graph/insert",
+        "#/fr/automation/ramps",
+        "#/fr/voices/sampler",
+        "#/fr/controllers/split",
+        "#/fr/host/block",
+        "#/fr/modules/build",
+        "#/fr/live/publish"
+      ],
+      "kind": "guide",
+      "revision": "70fe27c13311"
+    },
+    {
+      "id": "setup",
+      "title": "Compiler les outils",
+      "description": "Préparez une compilation Windows x64 et choisissez entre le code natif et l’évaluateur seul.",
+      "section": "Premiers pas",
+      "order": 2,
+      "parent": "overview",
+      "previous": "overview",
+      "next": "trim",
+      "sourceRevision": "2",
+      "locale": "fr",
+      "html": "<p>Si vous disposez uniquement de CyAL, commencez par l&#39;<a href=\"#/fr/setup/evaluator\">évaluateur seul</a>. Vérifiez la version indiquée dans le fichier CMakeLists.txt de CyDSP avant de choisir la compilation complète. La version 0.4.7 est trop ancienne.</p>\n<h2 id=\"native\">Compilation complète pour Windows x64<a class=\"heading-anchor\" href=\"#/fr/setup/native\" aria-label=\"Lien vers Compilation complète pour Windows x64\">#</a></h2><p>Ouvrez Developer PowerShell pour Visual Studio 2022 avec les outils de bureau C++, un SDK Windows et CMake 3.24 ou plus récent. Placez CyDSP 0.7.0 ou ultérieur à côté de CyAL. Installez LLVM 18.1.8 avec <code>clang++.exe</code>, <code>llvm-objcopy.exe</code>, <code>LLVM-C.dll</code> et <code>lld-link.exe</code> dans son dossier <code>bin</code>.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>powershell</span><button type=\"button\" data-copy-code>Copier</button></div><pre><code class=\"language-powershell\"><span class=\"code-line\" id=\"L1\" data-line=\"1\">cmake --preset windows-x64</span><span class=\"code-line\" id=\"L2\" data-line=\"2\">cmake --build --preset windows-x64</span><span class=\"code-line\" id=\"L3\" data-line=\"3\">ctest --preset windows-x64</span><span class=\"code-line\" id=\"L4\" data-line=\"4\">./build/windows-x64/Release/cyalc.exe --version</span></code></pre></div><p>La dernière ligne doit afficher <code>cyalc 0.8.0</code>. CMake cherche LLVM dans <code>Program Files/LLVM-18</code> et <code>Program Files/LLVM</code>. Pour d’autres emplacements, ajoutez <code>-DCYAL_LLVM_ROOT=&quot;chemin/vers/LLVM&quot;</code> et <code>-DCYAL_CYDSP_SOURCE=&quot;chemin/vers/CyDSP&quot;</code> à la commande de configuration. Indiquez la racine de l’installation de LLVM et celle des sources de CyDSP.</p>\n<h2 id=\"evaluator\">Évaluateur seul<a class=\"heading-anchor\" href=\"#/fr/setup/evaluator\" aria-label=\"Lien vers Évaluateur seul\">#</a></h2><p>Pour une compilation allégée, utilisez un dossier distinct. Un compilateur C++20 et CMake suffisent. Cette configuration accepte <code>Trim</code>, <code>cy.math</code> et les imports d’autres fichiers CyAL. Les exemples qui importent <code>cy.dsp</code> demandent la compilation complète, tout comme le JIT et le compilateur de modules.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>powershell</span><button type=\"button\" data-copy-code>Copier</button></div><pre><code class=\"language-powershell\"><span class=\"code-line\" id=\"code-2-L1\" data-line=\"1\">cmake -S . -B build/evaluator -G &quot;Visual Studio 17 2022&quot; -A x64 -DCYAL_NATIVE=OFF</span><span class=\"code-line\" id=\"code-2-L2\" data-line=\"2\">cmake --build build/evaluator --config Release</span><span class=\"code-line\" id=\"code-2-L3\" data-line=\"3\">ctest --test-dir build/evaluator -C Release --output-on-failure</span></code></pre></div><p>Dans le <a href=\"#/fr/trim/inspect\">premier exercice</a>, remplacez <code>windows-x64</code> par <code>evaluator</code> dans le chemin de <code>cyalc.exe</code>.</p>\n",
+      "text": "Si vous disposez uniquement de CyAL, commencez par l' évaluateur seul . Vérifiez la version indiquée dans le fichier CMakeLists.txt de CyDSP avant de choisir la compilation complète. La version 0.4.7 est trop ancienne. Compilation complète pour Windows x64 # Ouvrez Developer PowerShell pour Visual Studio 2022 avec les outils de bureau C++, un SDK Windows et CMake 3.24 ou plus récent. Placez CyDSP 0.7.0 ou ultérieur à côté de CyAL. Installez LLVM 18.1.8 avec clang++.exe , llvm-objcopy.exe , LLVM-C.dll et lld-link.exe dans son dossier bin . powershell Copier cmake --preset windows-x64 cmake --build --preset windows-x64 ctest --preset windows-x64 ./build/windows-x64/Release/cyalc.exe --version La dernière ligne doit afficher cyalc 0.8.0 . CMake cherche LLVM dans Program Files/LLVM-18 et Program Files/LLVM . Pour d’autres emplacements, ajoutez -DCYAL_LLVM_ROOT=\"chemin/vers/LLVM\" et -DCYAL_CYDSP_SOURCE=\"chemin/vers/CyDSP\" à la commande de configuration. Indiquez la racine de l’installation de LLVM et celle des sources de CyDSP. Évaluateur seul # Pour une compilation allégée, utilisez un dossier distinct. Un compilateur C++20 et CMake suffisent. Cette configuration accepte Trim , cy.math et les imports d’autres fichiers CyAL. Les exemples qui importent cy.dsp demandent la compilation complète, tout comme le JIT et le compilateur de modules. powershell Copier cmake -S . -B build/evaluator -G \"Visual Studio 17 2022\" -A x64 -DCYAL_NATIVE=OFF cmake --build build/evaluator --config Release ctest --test-dir build/evaluator -C Release --output-on-failure Dans le premier exercice , remplacez windows-x64 par evaluator dans le chemin de cyalc.exe . cmake --preset windows-x64 cmake --build --preset windows-x64 ctest --preset windows-x64 ./build/windows-x64/Release/cyalc.exe --version cmake -S . -B build/evaluator -G \"Visual Studio 17 2022\" -A x64 -DCYAL_NATIVE=OFF cmake --build build/evaluator --config Release ctest --test-dir build/evaluator -C Release --output-on-failure",
+      "headings": [
+        {
+          "id": "native",
+          "text": "Compilation complète pour Windows x64",
+          "level": 2
+        },
+        {
+          "id": "evaluator",
+          "text": "Évaluateur seul",
+          "level": 2
+        }
+      ],
+      "anchors": [
+        "L1",
+        "L2",
+        "L3",
+        "L4",
+        "code-2-L1",
+        "code-2-L2",
+        "code-2-L3"
+      ],
+      "searchSections": [
+        {
+          "anchor": "native",
+          "start": 259,
+          "end": 1038
+        },
+        {
+          "anchor": "evaluator",
+          "start": 1057,
+          "end": 1660
+        }
+      ],
+      "languages": [
+        "powershell"
+      ],
+      "code": "cmake --preset windows-x64\ncmake --build --preset windows-x64\nctest --preset windows-x64\n./build/windows-x64/Release/cyalc.exe --version\ncmake -S . -B build/evaluator -G \"Visual Studio 17 2022\" -A x64 -DCYAL_NATIVE=OFF\ncmake --build build/evaluator --config Release\nctest --test-dir build/evaluator -C Release --output-on-failure",
+      "assets": [],
+      "links": [
+        "#/fr/setup/evaluator",
+        "#/fr/trim/inspect"
+      ],
+      "kind": "guide",
+      "revision": "afde86c55c3f"
+    },
+    {
+      "id": "trim",
+      "title": "Calculer un gain stéréo",
+      "description": "Inspectez Trim, changez un réglage sur une trame précise et lisez les échantillons.",
+      "section": "Premiers pas",
+      "order": 3,
+      "parent": "overview",
+      "previous": "setup",
+      "next": "language",
+      "sourceRevision": "1",
+      "locale": "fr",
+      "html": "<h2 id=\"inspect\">Repérer le point d’entrée et le réglage<a class=\"heading-anchor\" href=\"#/fr/trim/inspect\" aria-label=\"Lien vers Repérer le point d’entrée et le réglage\">#</a></h2><p>Après avoir <a href=\"#/fr/setup/native\">compilé CyAL</a>, exécutez ces commandes à la racine du dépôt. Gardez cette session PowerShell pour les exercices suivants. La variable <code>$cyalc</code> contient le chemin de l’exécutable.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>powershell</span><button type=\"button\" data-copy-code>Copier</button></div><pre><code class=\"language-powershell\"><span class=\"code-line\" id=\"L1\" data-line=\"1\">$cyalc = &quot;./build/windows-x64/Release/cyalc.exe&quot;</span><span class=\"code-line\" id=\"L2\" data-line=\"2\">&amp; $cyalc check examples/Trim.cyal</span><span class=\"code-line\" id=\"L3\" data-line=\"3\">&amp; $cyalc inspect examples/Trim.cyal --format json</span></code></pre></div><p><code>check</code> indique les erreurs du texte. Dans le JSON de <code>inspect</code>, repérez le point d’entrée public <code>Trim</code>. Il relie une entrée stéréo à un nœud <code>Level</code> et expose son gain sous le nom <code>amount</code>. L’hôte envoie cet identifiant même si le libellé affiché change.</p>\n<h2 id=\"render\">Lire quatre trames<a class=\"heading-anchor\" href=\"#/fr/trim/render\" aria-label=\"Lien vers Lire quatre trames\">#</a></h2><p>Envoyez une valeur constante de 1 à gauche et de −0,5 à droite. Demandez un gain de 1 à la trame 2.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>powershell</span><button type=\"button\" data-copy-code>Copier</button></div><pre><code class=\"language-powershell\"><span class=\"code-line\" id=\"code-2-L1\" data-line=\"1\">&amp; $cyalc render examples/Trim.cyal --entry Trim --frames 4 --input &quot;1,-0.5&quot; --event 2:amount=1</span></code></pre></div><div class=\"code-block\"><div class=\"code-toolbar\"><span>text</span><button type=\"button\" data-copy-code>Copier</button></div><pre><code class=\"language-text\"><span class=\"code-line\" id=\"code-3-L1\" data-line=\"1\">0: 0.5 -0.25</span><span class=\"code-line\" id=\"code-3-L2\" data-line=\"2\">1: 0.5 -0.25</span><span class=\"code-line\" id=\"code-3-L3\" data-line=\"3\">2: 1 -0.5</span><span class=\"code-line\" id=\"code-3-L4\" data-line=\"4\">3: 1 -0.5</span></code></pre></div><p>Chaque ligne commence par le numéro de trame, suivi des deux échantillons de sortie. La numérotation commence à zéro. Le réglage initial divise les deux canaux par deux pendant exactement deux trames. L’événement s’applique avant le calcul de la troisième trame.</p>\n<h2 id=\"repeat\">Modifier l’expérience<a class=\"heading-anchor\" href=\"#/fr/trim/repeat\" aria-label=\"Lien vers Modifier l’expérience\">#</a></h2><p>Remplacez <code>2:amount=1</code> par <code>2:amount=0</code>. Les deux canaux deviennent silencieux à la trame 2. Ajoutez <code>--block 2</code> pour placer le même événement au début du bloc suivant. Les valeurs doivent rester identiques. Avec la compilation complète, ajoutez <code>--engine jit</code> pour comparer le résultat natif.</p>\n<p>Ensuite, <a href=\"#/fr/graph/path\">suivez le signal dans le graphe</a>.</p>\n",
+      "text": "Repérer le point d’entrée et le réglage # Après avoir compilé CyAL , exécutez ces commandes à la racine du dépôt. Gardez cette session PowerShell pour les exercices suivants. La variable $cyalc contient le chemin de l’exécutable. powershell Copier $cyalc = \"./build/windows-x64/Release/cyalc.exe\" & $cyalc check examples/Trim.cyal & $cyalc inspect examples/Trim.cyal --format json check indique les erreurs du texte. Dans le JSON de inspect , repérez le point d’entrée public Trim . Il relie une entrée stéréo à un nœud Level et expose son gain sous le nom amount . L’hôte envoie cet identifiant même si le libellé affiché change. Lire quatre trames # Envoyez une valeur constante de 1 à gauche et de −0,5 à droite. Demandez un gain de 1 à la trame 2. powershell Copier & $cyalc render examples/Trim.cyal --entry Trim --frames 4 --input \"1,-0.5\" --event 2:amount=1 text Copier 0: 0.5 -0.25 1: 0.5 -0.25 2: 1 -0.5 3: 1 -0.5 Chaque ligne commence par le numéro de trame, suivi des deux échantillons de sortie. La numérotation commence à zéro. Le réglage initial divise les deux canaux par deux pendant exactement deux trames. L’événement s’applique avant le calcul de la troisième trame. Modifier l’expérience # Remplacez 2:amount=1 par 2:amount=0 . Les deux canaux deviennent silencieux à la trame 2. Ajoutez --block 2 pour placer le même événement au début du bloc suivant. Les valeurs doivent rester identiques. Avec la compilation complète, ajoutez --engine jit pour comparer le résultat natif. Ensuite, suivez le signal dans le graphe . $cyalc = \"./build/windows-x64/Release/cyalc.exe\" & $cyalc check examples/Trim.cyal & $cyalc inspect examples/Trim.cyal --format json & $cyalc render examples/Trim.cyal --entry Trim --frames 4 --input \"1,-0.5\" --event 2:amount=1 0: 0.5 -0.25 1: 0.5 -0.25 2: 1 -0.5 3: 1 -0.5",
+      "headings": [
+        {
+          "id": "inspect",
+          "text": "Repérer le point d’entrée et le réglage",
+          "level": 2
+        },
+        {
+          "id": "render",
+          "text": "Lire quatre trames",
+          "level": 2
+        },
+        {
+          "id": "repeat",
+          "text": "Modifier l’expérience",
+          "level": 2
+        }
+      ],
+      "anchors": [
+        "L1",
+        "L2",
+        "L3",
+        "code-2-L1",
+        "code-3-L1",
+        "code-3-L2",
+        "code-3-L3",
+        "code-3-L4"
+      ],
+      "searchSections": [
+        {
+          "anchor": "inspect",
+          "start": 42,
+          "end": 630
+        },
+        {
+          "anchor": "render",
+          "start": 652,
+          "end": 1185
+        },
+        {
+          "anchor": "repeat",
+          "start": 1210,
+          "end": 1539
+        }
+      ],
+      "languages": [
+        "powershell",
+        "text"
+      ],
+      "code": "$cyalc = \"./build/windows-x64/Release/cyalc.exe\"\n& $cyalc check examples/Trim.cyal\n& $cyalc inspect examples/Trim.cyal --format json\n& $cyalc render examples/Trim.cyal --entry Trim --frames 4 --input \"1,-0.5\" --event 2:amount=1\n0: 0.5 -0.25\n1: 0.5 -0.25\n2: 1 -0.5\n3: 1 -0.5",
+      "assets": [],
+      "links": [
+        "#/fr/setup/native",
+        "#/fr/graph/path"
+      ],
+      "kind": "guide",
+      "revision": "ba9e13818eac"
+    },
+    {
+      "id": "troubleshooting",
+      "title": "Lire les diagnostics",
+      "description": "Repérez un port fautif, corrigez un import ou identifiez la cause d’un silence ou d’un bloc refusé.",
+      "section": "Référence",
+      "order": 12,
+      "previous": "modules",
+      "next": "",
+      "sourceRevision": "1",
+      "locale": "fr",
+      "html": "<h2 id=\"diagnostics\">Trouver la déclaration en cause<a class=\"heading-anchor\" href=\"#/fr/troubleshooting/diagnostics\" aria-label=\"Lien vers Trouver la déclaration en cause\">#</a></h2><p>Lancez <code>&amp; $cyalc check examples/Trim.cyal --format json</code> dans <a href=\"#/fr/trim/inspect\">l’outil</a> en remplaçant le chemin par celui de votre fichier. Le code de sortie 0 indique une réussite, 1 des erreurs dans le texte et 2 une commande incorrecte ou un fichier illisible. <code>describe</code> énumère les mots, fonctions, types et codes de diagnostic du compilateur utilisé.</p>\n<p>Lisez le nom du fichier et la position avant de modifier le texte. <code>line</code>, <code>column</code> et <code>length</code> comptent des caractères. <code>begin</code> et <code>end</code> sont des décalages en octets à partir de zéro. Lisez les notes associées, appliquez ensemble toutes les parties d’une seule correction proposée, puis vérifiez de nouveau.</p>\n<table>\n<thead>\n<tr>\n<th>Code</th>\n<th>Point à vérifier</th>\n<th>Correction</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>CY0305</td>\n<td>Nom ou module inconnu</td>\n<td>Vérifiez la déclaration du module et ajoutez le <a href=\"#/fr/language/imports\">dossier de bibliothèque</a></td>\n</tr>\n<tr>\n<td>CY0402</td>\n<td>Nombre de canaux différent</td>\n<td>Faites correspondre les ports ou convertissez explicitement le signal</td>\n</tr>\n<tr>\n<td>CY0501</td>\n<td>Boucle sans retard</td>\n<td>Gardez la boucle dans un seul processeur avec une <a href=\"#/fr/language/state\">mémoire</a></td>\n</tr>\n<tr>\n<td>CY0502</td>\n<td>Entrée déjà câblée</td>\n<td>Débranchez l’ancienne source avant d’en ajouter une autre</td>\n</tr>\n<tr>\n<td>CY0551</td>\n<td>Extrémité inutilisée ou sans câble</td>\n<td>Vérifiez le graphe et les identifiants des ressources. Ce code est un avertissement</td>\n</tr>\n</tbody></table>\n<h2 id=\"silence\">Vérifier le signal<a class=\"heading-anchor\" href=\"#/fr/troubleshooting/silence\" aria-label=\"Lien vers Vérifier le signal\">#</a></h2><p>Si un instrument reste silencieux, vérifiez l’arrivée d’une note, l’instrument choisi par <code>--entry</code> et l’<a href=\"#/fr/voices/sampler\">identifiant de la ressource</a>. L’outil écrit les échantillons dans le terminal. Pour les écouter sur une carte son, faites passer les tampons par votre hôte.</p>\n<p>Si <code>process</code> refuse un bloc, consultez <code>status</code>. Comparez les nombres de trames et d’événements avec les valeurs de <code>prepare</code>, comptez les canaux de chaque port et vérifiez les événements en fin de bloc. Si seul le JIT échoue, vérifiez que la compilation complète trouve LLVM 18.1.8 et <code>LLVM-C.dll</code>.</p>\n",
+      "text": "Trouver la déclaration en cause # Lancez & $cyalc check examples/Trim.cyal --format json dans l’outil en remplaçant le chemin par celui de votre fichier. Le code de sortie 0 indique une réussite, 1 des erreurs dans le texte et 2 une commande incorrecte ou un fichier illisible. describe énumère les mots, fonctions, types et codes de diagnostic du compilateur utilisé. Lisez le nom du fichier et la position avant de modifier le texte. line , column et length comptent des caractères. begin et end sont des décalages en octets à partir de zéro. Lisez les notes associées, appliquez ensemble toutes les parties d’une seule correction proposée, puis vérifiez de nouveau. Code Point à vérifier Correction CY0305 Nom ou module inconnu Vérifiez la déclaration du module et ajoutez le dossier de bibliothèque CY0402 Nombre de canaux différent Faites correspondre les ports ou convertissez explicitement le signal CY0501 Boucle sans retard Gardez la boucle dans un seul processeur avec une mémoire CY0502 Entrée déjà câblée Débranchez l’ancienne source avant d’en ajouter une autre CY0551 Extrémité inutilisée ou sans câble Vérifiez le graphe et les identifiants des ressources. Ce code est un avertissement Vérifier le signal # Si un instrument reste silencieux, vérifiez l’arrivée d’une note, l’instrument choisi par --entry et l’ identifiant de la ressource . L’outil écrit les échantillons dans le terminal. Pour les écouter sur une carte son, faites passer les tampons par votre hôte. Si process refuse un bloc, consultez status . Comparez les nombres de trames et d’événements avec les valeurs de prepare , comptez les canaux de chaque port et vérifiez les événements en fin de bloc. Si seul le JIT échoue, vérifiez que la compilation complète trouve LLVM 18.1.8 et LLVM-C.dll .",
+      "headings": [
+        {
+          "id": "diagnostics",
+          "text": "Trouver la déclaration en cause",
+          "level": 2
+        },
+        {
+          "id": "silence",
+          "text": "Vérifier le signal",
+          "level": 2
+        }
+      ],
+      "anchors": [],
+      "searchSections": [
+        {
+          "anchor": "diagnostics",
+          "start": 34,
+          "end": 1200
+        },
+        {
+          "anchor": "silence",
+          "start": 1222,
+          "end": 1777
+        }
+      ],
+      "languages": [],
+      "code": "",
+      "assets": [],
+      "links": [
+        "#/fr/trim/inspect",
+        "#/fr/language/imports",
+        "#/fr/language/state",
+        "#/fr/voices/sampler"
+      ],
+      "kind": "guide",
+      "revision": "968f3c862c12"
+    },
+    {
+      "id": "voices",
+      "title": "Voix et échantillons",
+      "description": "Superposez deux notes, comparez le legato à la polyphonie et chargez un instrument SFZ.",
+      "section": "Écriture de programmes",
+      "order": 7,
+      "parent": "language",
+      "previous": "automation",
+      "next": "controllers",
+      "sourceRevision": "1",
+      "locale": "fr",
+      "html": "<h2 id=\"synth\">Déclencher deux notes<a class=\"heading-anchor\" href=\"#/fr/voices/synth\" aria-label=\"Lien vers Déclencher deux notes\">#</a></h2><p>Utilisez la <a href=\"#/fr/setup/native\">compilation complète</a> avec la <a href=\"#/fr/trim/inspect\">variable de l’outil</a>. La note 60 démarre à la trame 0, puis la note 67 la rejoint. L’arrêt à la trame 100 vise seulement la seconde note.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>powershell</span><button type=\"button\" data-copy-code>Copier</button></div><pre><code class=\"language-powershell\"><span class=\"code-line\" id=\"L1\" data-line=\"1\">&amp; $cyalc render examples/Synth.cyal --entry Synth --frames 128 --midi 0:noteOn=60,1 --midi 1:noteOn=67,1 --midi 100:noteStop=67</span></code></pre></div><p>Dans <code>examples/Synth.cyal</code>, le point d’entrée <code>Synth</code> attribue jusqu’à 16 voix simultanées à <code>Tone</code>. Essayez ensuite <code>--entry Lead</code>. Avec une seule voix en mode <code>legato</code>, la hauteur glisse vers celle de la nouvelle touche sans relancer l’enveloppe. Chaque voix peut lire ses propres valeurs de <code>note.pitch</code>, <code>note.pressure</code> et <code>note.pan</code>.</p>\n<p>Le relâchement amorce la fin du son. Appelez <code>note.end()</code> lorsque la voix a fini de jouer. L’hôte reçoit <code>CYAL_NOTE_ENDED</code> quand la dernière voix de cette note se tait. Attribuez des identifiants distincts aux frappes superposées d’une même touche pour pouvoir les cibler séparément.</p>\n<h2 id=\"sampler\">Fournir une banque de sons<a class=\"heading-anchor\" href=\"#/fr/voices/sampler\" aria-label=\"Lien vers Fournir une banque de sons\">#</a></h2><p>Gardez <code>Bell.sfz</code> et les cinq fichiers WAV ensemble. L’exemple choisit ses zones selon la touche et la vélocité. <code>sounds</code> est l’identifiant publié de la ressource.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>powershell</span><button type=\"button\" data-copy-code>Copier</button></div><pre><code class=\"language-powershell\"><span class=\"code-line\" id=\"code-2-L1\" data-line=\"1\">&amp; $cyalc render examples/Sampler.cyal --frames 64 --midi 0:noteOn=64,0.9 --resource sounds=examples/sounds/Bell.sfz</span></code></pre></div><p>Remplacez <code>64,0.9</code> par <code>48,0.3</code> pour choisir une zone plus grave et plus douce. L’outil signale les opérations SFZ non prises en charge. Il charge les fichiers avant le traitement. Dans un hôte, construisez une ressource immuable avec <code>Resource::multisample</code> hors du thread audio, puis transmettez-la avec <code>give</code>. Une note tenue peut finir sur l’ancien contenu pendant qu’une nouvelle note utilise son remplaçant.</p>\n<p>Avec l’API C, conservez l’ancienne mémoire jusqu’à ce que <code>takeBack</code> renvoie <code>CYAL_OK</code>. Si le résultat est <code>CYAL_NOT_YET</code>, réessayez après un autre bloc. Réutiliser la mémoire plus tôt risque d’interrompre une voix active.</p>\n",
+      "text": "Déclencher deux notes # Utilisez la compilation complète avec la variable de l’outil . La note 60 démarre à la trame 0, puis la note 67 la rejoint. L’arrêt à la trame 100 vise seulement la seconde note. powershell Copier & $cyalc render examples/Synth.cyal --entry Synth --frames 128 --midi 0:noteOn=60,1 --midi 1:noteOn=67,1 --midi 100:noteStop=67 Dans examples/Synth.cyal , le point d’entrée Synth attribue jusqu’à 16 voix simultanées à Tone . Essayez ensuite --entry Lead . Avec une seule voix en mode legato , la hauteur glisse vers celle de la nouvelle touche sans relancer l’enveloppe. Chaque voix peut lire ses propres valeurs de note.pitch , note.pressure et note.pan . Le relâchement amorce la fin du son. Appelez note.end() lorsque la voix a fini de jouer. L’hôte reçoit CYAL_NOTE_ENDED quand la dernière voix de cette note se tait. Attribuez des identifiants distincts aux frappes superposées d’une même touche pour pouvoir les cibler séparément. Fournir une banque de sons # Gardez Bell.sfz et les cinq fichiers WAV ensemble. L’exemple choisit ses zones selon la touche et la vélocité. sounds est l’identifiant publié de la ressource. powershell Copier & $cyalc render examples/Sampler.cyal --frames 64 --midi 0:noteOn=64,0.9 --resource sounds=examples/sounds/Bell.sfz Remplacez 64,0.9 par 48,0.3 pour choisir une zone plus grave et plus douce. L’outil signale les opérations SFZ non prises en charge. Il charge les fichiers avant le traitement. Dans un hôte, construisez une ressource immuable avec Resource::multisample hors du thread audio, puis transmettez-la avec give . Une note tenue peut finir sur l’ancien contenu pendant qu’une nouvelle note utilise son remplaçant. Avec l’API C, conservez l’ancienne mémoire jusqu’à ce que takeBack renvoie CYAL_OK . Si le résultat est CYAL_NOT_YET , réessayez après un autre bloc. Réutiliser la mémoire plus tôt risque d’interrompre une voix active. & $cyalc render examples/Synth.cyal --entry Synth --frames 128 --midi 0:noteOn=60,1 --midi 1:noteOn=67,1 --midi 100:noteStop=67 & $cyalc render examples/Sampler.cyal --frames 64 --midi 0:noteOn=64,0.9 --resource sounds=examples/sounds/Bell.sfz",
+      "headings": [
+        {
+          "id": "synth",
+          "text": "Déclencher deux notes",
+          "level": 2
+        },
+        {
+          "id": "sampler",
+          "text": "Fournir une banque de sons",
+          "level": 2
+        }
+      ],
+      "anchors": [
+        "L1",
+        "code-2-L1"
+      ],
+      "searchSections": [
+        {
+          "anchor": "synth",
+          "start": 24,
+          "end": 957
+        },
+        {
+          "anchor": "sampler",
+          "start": 987,
+          "end": 1906
+        }
+      ],
+      "languages": [
+        "powershell"
+      ],
+      "code": "& $cyalc render examples/Synth.cyal --entry Synth --frames 128 --midi 0:noteOn=60,1 --midi 1:noteOn=67,1 --midi 100:noteStop=67\n& $cyalc render examples/Sampler.cyal --frames 64 --midi 0:noteOn=64,0.9 --resource sounds=examples/sounds/Bell.sfz",
+      "assets": [],
+      "links": [
+        "#/fr/setup/native",
+        "#/fr/trim/inspect"
+      ],
+      "kind": "guide",
+      "revision": "f36f5ff3db87"
+    }
+  ]
+}

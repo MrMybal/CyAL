@@ -1,0 +1,123 @@
+// A keyboard shared by two instruments, and by the application that plays them. Everything below
+// is an event: this program computes no sound.
+module demo.keys;
+import cy.math.floor;
+import cy.midi.noteFrequency;
+
+pub controller StudioKeys {
+    in midi keys;       // One or several keyboards.
+    in midi surface;    // Buttons and motorized faders.
+    in transport song;
+    out midi bass;
+    out midi lead;
+    out midi feedback;  // To the surface.
+    param double split = 60.0 range(0.0, 128.0) id("split");
+    param double transpose = 12.0 range(-48.0, 48.0) id("transpose");
+    control volume id("track/selected/volume");
+    control play id("transport/play");
+
+    // The lead is played as it is; the bass is transposed. Whatever a key starts here ends with
+    // it, even if the split or the transposition has changed since.
+    event keys.noteOn(key, velocity) {
+        if (key < split) {
+            bass.noteOn(key + transpose, velocity);
+        } else {
+            lead.send(keys);
+        }
+    }
+    event keys.notePressure {
+        lead.send(keys);
+    }
+    // Pedals, wheels and the rest go to both.
+    event keys {
+        bass.send(keys);
+        lead.send(keys);
+    }
+
+    event surface.control(number, value) {
+        if (number == 21.0) {
+            volume.set(value);
+            surface.consume();
+        }
+        if (number == 41.0) {
+            if (value > 0.0) {
+                play.press();
+            } else {
+                play.release();
+            }
+            surface.consume();
+        }
+    }
+    // The application moved the volume by another way: the fader follows.
+    event volume.changed(value) {
+        feedback.control(21.0, value);
+    }
+    event song.start {
+        feedback.control(41.0, 1.0);
+    }
+    event song.stop {
+        feedback.control(41.0, 0.0);
+    }
+}
+
+// One note on each beat, higher at the start of a bar. It has no key: the host ends it when the
+// song stops, jumps, or when another version of the program takes over.
+pub midiEffect Metronome {
+    in midi x;
+    in transport song;
+    out midi y;
+    param double length = 0.25 range(0.01, 1.0) id("length"); // In beats.
+    state double sounding = -1.0; // The key that sounds.
+
+    event x {
+        y.send(x);
+    }
+    event song.jump {
+        sounding = -1.0;
+    }
+    event song.stop {
+        sounding = -1.0;
+    }
+    sample {
+        if (song.playing) {
+            double inBar = song.beat - song.barStart;
+            double inBeat = inBar - floor(inBar);
+            if (inBeat < length) {
+                if (sounding < 0.0) {
+                    sounding = 76.0;
+                    if (inBar < 1.0) { sounding = 88.0; }
+                    y.noteOn(sounding, 0.8);
+                }
+            } else if (sounding >= 0.0) {
+                y.noteOff(sounding);
+                sounding = -1.0;
+            }
+        }
+    }
+}
+
+// An instrument reads the notes itself. One voice, last key first.
+pub processor Tone {
+    in midi notes;
+    out audio<1> result;
+    state double phase = 0.0;
+    state double increment = 0.0;
+    state double level = 0.0;
+    state double key = -1.0;
+
+    event notes.noteOn(number, velocity) {
+        key = number;
+        level = velocity;
+        increment = noteFrequency(number) / sampleRate;
+    }
+    event notes.noteOff(number) {
+        if (number == key) {
+            level = 0.0;
+        }
+    }
+    sample {
+        result = float(level * (2.0 * phase - 1.0));
+        phase += increment;
+        phase -= floor(phase);
+    }
+}

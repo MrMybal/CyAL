@@ -1,0 +1,21 @@
+/build/
+/out/
+/.vs/
+__pycache__/
+*.user
+/.idea/
+/.vscode/
+/CMakeUserPresets.json
+/.CyDocBuild/internal/
+/.CyDocBuild/node_modules/
+.env
+.env.*
+!.env.example
+*.log
+*.pfx
+*.key
+
+# Local development briefs
+/CyALDevelopment.fr.md
+/CyAudioCoreForCyAL.fr.md
+/CyDSPForCyAL.fr.md

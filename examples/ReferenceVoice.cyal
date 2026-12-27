@@ -1,0 +1,100 @@
+// One voice: a saw, its envelope and a low-pass filter. The host sends the notes: it sets the
+// frequency, then opens and closes the gate. Several voices are several instances.
+module demo.voice;
+import cy.dsp.{BiquadCell, ExponentialAdsr, PreparedBiquad, PreparedExponentialAdsr, wrappedSaw};
+
+pub processor ReferenceVoice {
+    out audio<1> result;
+    param double frequency = 440.0 range(0.0, 20000.0) id("frequency");
+    param double gate = 0.0 range(0.0, 1.0) id("gate");
+
+    const PreparedBiquad lowPass = PreparedBiquad.lowPass(sampleRate, 2400.0, 0.9);
+    const PreparedExponentialAdsr shape =
+        PreparedExponentialAdsr.timeConstants(sampleRate, 1.0, 0.007, 0.02, 0.7, 0.04);
+
+    state double phase = 0.0;
+    state BiquadCell filter;
+    state ExponentialAdsr envelope;
+
+    event gate {
+        if (gate > 0.0) {
+            // A note played again keeps the sound that is still there.
+            if (!envelope.active()) {
+                filter.reset();
+                phase = 0.0;
+            }
+            envelope.noteOn();
+        } else {
+            envelope.noteOff();
+        }
+    }
+
+    sample {
+        result = 0.0;
+        if (envelope.active()) {
+            double level = envelope.next(shape);
+            double increment = frequency / sampleRate;
+            float wave = float(wrappedSaw(phase, increment));
+            phase += increment;
+            if (phase >= 1.0) {
+                phase -= 1.0;
+            }
+            result = float(0.25 * level * filter.next(lowPass, wave));
+        }
+    }
+}
+
+// The same voice with an envelope computed every 16 frames, and a line in between. A gate that
+// closes inside a step is heard from the next step on, whatever the size of the blocks.
+pub processor SteppedVoice {
+    out audio<1> result;
+    param double frequency = 440.0 range(0.0, 20000.0) id("frequency");
+    param double gate = 0.0 range(0.0, 1.0) id("gate");
+
+    const double step = 16.0;
+    const PreparedBiquad lowPass = PreparedBiquad.lowPass(sampleRate, 2400.0, 0.9);
+    const PreparedExponentialAdsr shape =
+        PreparedExponentialAdsr.timeConstants(sampleRate, step, 0.007, 0.02, 0.7, 0.04);
+
+    state double phase = 0.0;
+    state double elapsed = 0.0; // Frames done in the current step.
+    state double start = 0.0;
+    state double slope = 0.0;
+    state BiquadCell filter;
+    state ExponentialAdsr envelope;
+
+    event gate {
+        if (gate > 0.0) {
+            if (!envelope.active()) {
+                filter.reset();
+                phase = 0.0;
+                elapsed = 0.0;
+            }
+            envelope.noteOn();
+        } else {
+            envelope.noteOff();
+        }
+    }
+
+    sample {
+        result = 0.0;
+        if (envelope.active() || elapsed > 0.0) {
+            if (elapsed == 0.0) {
+                start = envelope.value();
+                slope = (envelope.next(shape) - start) / step;
+            }
+            elapsed += 1.0;
+            double level = start + slope * elapsed;
+            if (elapsed == step) {
+                elapsed = 0.0;
+            }
+            double increment = frequency / sampleRate;
+            float wave = float(wrappedSaw(phase, increment));
+            phase += increment;
+            if (phase >= 1.0) {
+                phase -= 1.0;
+            }
+            result = float(0.25 * level * filter.next(lowPass, wave));
+        }
+    }
+}

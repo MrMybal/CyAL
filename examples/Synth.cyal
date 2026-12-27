@@ -1,0 +1,80 @@
+// A polyphonic synthesizer. Each note has its own pitch, its own brightness and its own place
+// between the two sides, also when the same key plays twice.
+module demo.synth;
+import cy.dsp.{BiquadCell, ExponentialAdsr, PreparedBiquad, PreparedExponentialAdsr, wrappedSaw};
+import cy.math.{clamp, pow, sqrt};
+
+voice Tone {
+    in note note;
+    out audio<2> y;
+    param double cutoff = 1200.0 range(60.0, 18000.0) unit(hertz) scale(logarithmic) smooth(0.02)
+        id("cutoff");
+    param double detune = 6.0 range(0.0, 50.0) unit("cents") id("detune");
+
+    const PreparedExponentialAdsr shape =
+        PreparedExponentialAdsr.timeConstants(sampleRate, 1.0, 0.004, 0.2, 0.6, 0.08);
+    // The part of a unison, from -1 to 1. A note alone stays in tune, in the middle.
+    derived double side = 2.0 * (double(note.part) + 0.5) / double(note.parts) - 1.0;
+    derived double increment =
+        440.0 * pow(2.0, (note.pitch - 69.0 + side * detune / 100.0) / 12.0) / sampleRate;
+    // The key, the finger that slides and the pressure open the filter.
+    derived PreparedBiquad filter = PreparedBiquad.lowPass(
+        sampleRate,
+        clamp(cutoff * pow(2.0, (note.key - 60.0) / 24.0 + 4.0 * (note.timbre - 0.5) +
+                                    2.0 * note.pressure), 30.0, 0.45 * sampleRate), 0.9);
+
+    state double phase = 0.0;
+    state BiquadCell cell;
+    state ExponentialAdsr envelope;
+
+    event note.on {
+        envelope.noteOn();
+    }
+    event note.off {
+        envelope.noteOff();
+    }
+    sample {
+        double level = envelope.next(shape) * note.velocity * note.volume * note.expression;
+        double place = clamp(note.pan + 0.35 * side, 0.0, 1.0);
+        float wave = cell.next(filter, float(wrappedSaw(phase, increment)));
+        phase += increment;
+        if (phase >= 1.0) {
+            phase -= 1.0;
+        }
+        y[0] = float(0.3 * level * sqrt(1.0 - place)) * wave;
+        y[1] = float(0.3 * level * sqrt(place)) * wave;
+        // The place is free again when nothing is heard any more.
+        if (!envelope.active()) {
+            note.end();
+        }
+    }
+}
+
+pub instrument Synth {
+    in midi keys;
+    out audio<2> y;
+    param double glide = 0.0 range(0.0, 2.0) unit(seconds) id("glide");
+    param double bend = 2.0 range(0.0, 24.0) unit(semitones) id("bend");
+    param int unison = 1 range(1, 4) id("unison");
+    node tone = Tone() voices(16) steal(oldest) glide(glide) bend(bend) unison(unison)
+        id("tone");
+    publish tone.cutoff as cutoff id("cutoff");
+    publish tone.detune as detune id("detune");
+    graph {
+        keys -> tone.note;
+        tone.y -> y;
+    }
+}
+
+// One voice for the whole keyboard: tied notes go from one pitch to the next one.
+pub instrument Lead {
+    in midi keys;
+    out audio<2> y;
+    param double glide = 0.08 range(0.0, 2.0) unit(seconds) id("glide");
+    node tone = Tone() voices(1) mode(legato) glide(glide) bend(12.0) id("tone");
+    publish tone.cutoff as cutoff id("cutoff");
+    graph {
+        keys -> tone.note;
+        tone.y -> y;
+    }
+}

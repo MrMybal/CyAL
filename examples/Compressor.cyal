@@ -1,0 +1,35 @@
+// A compressor that listens to its own input, or to another signal once it has a cable.
+module demo.compressor;
+
+pub effect Compressor {
+    in  audio<2> x;
+    in optional audio<2> side;
+    out audio<2> y;
+    out control<unipolar> reduction; // 0.0: nothing is reduced
+    param double threshold = 0.25 range(0.001, 1.0) unit(gain) scale(logarithmic) id("threshold");
+    param double amount = 0.75 range(0.0, 1.0) unit(percent) id("amount");
+    param double attack = 0.002 range(0.0, 0.5) unit(seconds) group("Time") id("attack");
+    param double release = 0.1 range(0.001, 5.0) unit(seconds) group("Time") id("release");
+
+    derived double rise = 1.0 / (1.0 + attack * sampleRate);
+    derived double fall = 1.0 / (1.0 + release * sampleRate);
+    state double level = 0.0 id("level");
+
+    sample {
+        audio<2> heard = x;
+        if (side.connected) { heard = side; }
+        double left = heard[0];
+        double right = heard[1];
+        if (left < 0.0) { left = -left; }
+        if (right < 0.0) { right = -right; }
+        if (right > left) { left = right; }
+
+        if (left > level) { level += (left - level) * rise; }
+        else { level += (left - level) * fall; }
+
+        double gain = 1.0;
+        if (level > threshold) { gain = 1.0 - amount * (1.0 - threshold / level); }
+        y = x * float(gain);
+        reduction = float(1.0 - gain);
+    }
+}

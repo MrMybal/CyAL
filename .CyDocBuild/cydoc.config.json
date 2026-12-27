@@ -1,0 +1,14 @@
+{
+  "name": "CyAL",
+  "version": "0.8.0",
+  "defaultLocale": "en",
+  "locales": [
+    { "code": "en", "label": "English" },
+    { "code": "fr", "label": "Français" }
+  ],
+  "homePage": "overview",
+  "content": "manual",
+  "assets": "assets",
+  "out": "../Documentation",
+  "modules": ["graph"]
+}

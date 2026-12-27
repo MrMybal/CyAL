@@ -1,0 +1,50 @@
+// An instrument made of recorded sounds. The host gives them, and may replace them while notes
+// are held: each note ends with the sounds that it started with.
+module demo.sampler;
+import cy.dsp.{ExponentialAdsr, PreparedExponentialAdsr};
+import cy.sample.ZonePlayer;
+
+voice Zones {
+    in note note;
+    out audio<2> y;
+    resource multisample<2> sounds id("sounds");
+    // Until the sound is 60 dB lower.
+    param double release = 0.4 range(0.01, 20.0) unit(seconds) id("release");
+
+    derived PreparedExponentialAdsr shape =
+        PreparedExponentialAdsr.timeConstants(sampleRate, 1.0, 0.0005, 0.1, 1.0, release / 6.9);
+    state ZonePlayer player(sounds);
+    state ExponentialAdsr envelope;
+
+    event note.on {
+        // The zones choose by key, by velocity, and each one in turn.
+        player.start(note.key, note.velocity, note.turn);
+        envelope.noteOn();
+        // A closed hat stops the open one.
+        note.group(player.mutedBy());
+        note.mute(player.group());
+    }
+    event note.off {
+        player.release();
+        envelope.noteOff();
+    }
+    sample {
+        double level = envelope.next(shape) * (0.25 + 0.75 * note.velocity) * note.volume;
+        y = float(level * note.expression) * player.next(note.pitch);
+        if (!envelope.active() || !player.active()) {
+            note.end();
+        }
+    }
+}
+
+pub instrument Sampler {
+    in midi keys;
+    out audio<2> y;
+    node zones = Zones() voices(32) id("zones");
+    publish zones.sounds as sounds id("sounds");
+    publish zones.release as release id("release");
+    graph {
+        keys -> zones.note;
+        zones.y -> y;
+    }
+}
